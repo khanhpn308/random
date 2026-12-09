@@ -3,8 +3,8 @@ const files = {fog:'fog-bluegray',smoke:'smoke-red',grass:'grass-golden',drops:'
 // [left %, top %, width %, base opacity] relative to the fitted photo, not viewport.
 const scenes = {
   airdrop: {
-    desktop:{fog:[-10,49,120,.16],smoke:[85,-10,19,.46],grass:[-2,78,54,.40],drops:[62,5,15,.65]},
-    mobile:{fog:[-12,42,124,.13],smoke:[80,28,28,.36],grass:[-6,80,85,.30],drops:[48,8,22,.52]}
+    desktop:{fog:[-10,49,120,.16],smoke:[85,-15,19,.46],grass:[-2,78,54,.40],drops:[62,5,15,.65]},
+    mobile:{fog:[-12,42,124,.13],smoke:[80,33,28,.36],grass:[-6,80,85,.30],drops:[48,8,22,.52]}
   },
   outpost:{
     desktop:{fog:[-10,47,120,.23],searchlight:[17,23,42,.38]},

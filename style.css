@@ -38,3 +38,15 @@ body { position:relative; isolation:isolate; background:#111512; }
   .environment__dust,.environment__fog{animation-duration:25s}
   .environment__grass{animation-duration:4.8s}
 }
+
+/* Feather cropped atmospheric textures; keep important portrait props in view. */
+.environment__fog,.environment__dust {
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 25%,#000 66%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 25%,#000 66%,transparent 100%);
+}
+[data-scene="airdrop"][data-mode="mobile"] .environment__frame {
+  left:auto;right:0;transform:translateY(-50%);
+}
+[data-scene="outpost"][data-mode="mobile"] .environment__frame {
+  left:0;transform:translateY(-50%);
+}
