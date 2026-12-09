@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#151816"><title>GHÉP ĐÔI XÓM NGHÈO</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<header class="header">
+  <img class="logo" src="./assets/logo.webp" alt="Logo Xóm Nghèo" onerror="this.hidden=true">
+  <div><p class="eyebrow">XÓM NGHÈO // DUO EVENT</p><h1>GHÉP ĐÔI XÓM NGHÈO</h1><p class="subtitle">TACTICAL CARD REVEAL</p></div>
+  <span class="demo">UI DEMO</span>
+</header>
+<main class="layout">
+  <aside class="panel roster"><h2>BẢNG NAM <span id="male-count"></span></h2><ul id="male-list"></ul></aside>
+  <section class="stage" aria-label="Sân khấu ghép đôi">
+    <div class="stage-top"><span>DUO DEPLOYMENT</span><span id="round">ROUND 01</span></div>
+    <div class="cards">
+      <div class="deck male"><p>01 // NAM</p><div class="card" id="male-card"><div class="face back"><span>XN</span><small>CLASSIFIED</small></div><div class="face front"><span class="foil"></span><span class="emblem">M</span><strong id="male-name">—</strong><small>MALE PLAYER</small></div></div></div>
+      <div class="connector" aria-hidden="true">+</div>
+      <div class="deck female"><p>02 // NỮ</p><div class="card" id="female-card"><div class="face back"><span>XN</span><small>CLASSIFIED</small></div><div class="face front"><span class="foil"></span><span class="emblem">F</span><strong id="female-name">—</strong><small>FEMALE PLAYER</small></div></div></div>
+    </div>
+    <div class="result" aria-live="polite"><small id="status">SẴN SÀNG GHÉP ĐÔI</small><strong id="result">? + ?</strong></div>
+    <button id="draw" class="primary">RÚT THẺ GHÉP ĐÔI</button>
+    <button id="reset" class="secondary">Đặt lại demo</button>
+  </section>
+  <aside class="panel roster"><h2>BẢNG NỮ <span id="female-count"></span></h2><ul id="female-list"></ul></aside>
+  <section class="panel history"><h2>LỊCH SỬ GHÉP ĐÔI <span id="pair-count">0 CẶP</span></h2><ol id="history"></ol></section>
+</main>
+<footer>PROTOTYPE // DỮ LIỆU MẪU // KHÔNG PHẢI SỰ KIỆN TRỰC TIẾP</footer>
+<script type="module" src="./app.js"></script>
+</body></html>
