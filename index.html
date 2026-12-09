@@ -4,8 +4,8 @@
 <body>
 <div class="environment" id="environment" data-scene="airdrop" aria-hidden="true">
   <picture class="environment__picture">
-    <source id="environment-mobile" media="(max-width: 1023px)" srcset="./assets/backgrounds/airdrop-mobile.webp">
-    <img id="environment-background" class="environment__background" src="./assets/backgrounds/airdrop-desktop.webp" alt="" fetchpriority="high">
+    <source id="environment-mobile" media="(max-width: 1023px)">
+    <img id="environment-background" class="environment__background" alt="" fetchpriority="high">
   </picture>
   <div class="environment__scrim"></div>
   <img class="environment__layer environment__fog" data-env-layer="fog" alt="" decoding="async">
@@ -38,5 +38,6 @@
   <section class="panel history"><h2>LỊCH SỬ GHÉP ĐÔI <span id="pair-count">0 CẶP</span></h2><ol id="history"></ol></section>
 </main>
 <footer>PROTOTYPE // DỮ LIỆU MẪU // KHÔNG PHẢI SỰ KIỆN TRỰC TIẾP</footer>
+<script type="module" src="./environment.js"></script>
 <script type="module" src="./app.js"></script>
 </body></html>

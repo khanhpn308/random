@@ -114,7 +114,7 @@ public/assets/
 ```
 
 - Bộ asset đã duyệt gồm ba concept Airdrop, Tactical Outpost và Final Zone; mỗi concept có background desktop 1920×1080 và mobile 1080×1920 độc lập, lưu WebP.
-- Overlay là WebP có alpha transparency, được đặt thành các phần tử L1 riêng; không ghép vào background. GSAP điều khiển khói, sương, cỏ, dù, đèn rọi và bụi. Không dùng video/GIF toàn cảnh.
+- Overlay là WebP có alpha transparency, được đặt thành các phần tử L1 riêng; không ghép vào background. CSS keyframes điều khiển các vòng lặp môi trường (khói, sương, cỏ, dù, đèn rọi, bụi); GSAP tiếp tục điều khiển thẻ. Overlay neo theo tọa độ ảnh nền sau khi fit cover, không theo viewport. Không dùng video/GIF toàn cảnh.
 - Scene mặc định là Airdrop; dùng query `?scene=airdrop`, `?scene=outpost` hoặc `?scene=final-zone` để preview từng concept.
 - Chỉ tải background theo viewport và overlay cần thiết cho scene đang chọn. Dừng animation khi tab bị ẩn; tôn trọng `prefers-reduced-motion`. Khi thiếu asset, giữ fallback nền CSS và không khóa chức năng ghép đôi.
 
