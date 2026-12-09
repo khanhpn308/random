@@ -1,0 +1,153 @@
+# UI Architecture Spec — GHÉP ĐÔI XÓM NGHÈO
+
+> Bắt buộc đọc trước khi sửa UI. Mục tiêu: triển khai nhanh, ưu tiên chất lượng hình ảnh, tương tác và responsive. Đây là tài liệu định hướng duy nhất cho đợt UI; không tạo thêm hệ thống phase/gate/ADR.
+
+## 1. Phạm vi và stack
+
+- Một trang ghép đôi nam – nữ, dữ liệu giả lập, rút thẻ thay cho vòng quay.
+- Giữ skeleton hiện có: `index.html`, `style.css`, `app.js`, Vite, GSAP; thêm module nhỏ chỉ khi cần cho VGPU. Vanilla JS/HTML/CSS, không chuyển sang framework.
+- [VGPU Holographic Card](https://vgpu.sh/examples/holographic-card): ưu tiên kế thừa example chính thức cho hiệu ứng bề mặt thẻ; GSAP điều phối chuyển động. CSS foil phải hoạt động độc lập khi WebGPU không khả dụng hoặc lỗi. Không viết rendering engine riêng.
+- Backend, Supabase, auth, đăng ký thật, đồng bộ realtime và deploy production nằm ngoài phạm vi UI lần này. Giữ adapter `drawPair()` để thay bằng API sau. Chỉ dữ liệu demo; không đưa dữ liệu người chơi thật, bí mật hoặc bảng chỉ định thật vào repo public.
+- Đích triển khai: static build `npm run build` → `dist/`, Vercel, không Docker.
+
+## 2. Định hướng thị giác (bắt buộc)
+
+Tên hiển thị chính xác: **GHÉP ĐÔI XÓM NGHÈO**.
+
+- Chủ đề chính PUBG-inspired / battle royale: cảnh chiến trường điện ảnh, khói đỏ từ thùng thính, địa hình, tháp canh, dù hoặc máy bay ở xa; kim loại gunmetal, olive/khaki, vàng hổ phách. Hạn chế chi tiết gây nhiễu.
+- Logo Xóm Nghèo gốc do chủ sở hữu cung cấp: chỉ chèn như asset nhận diện độc lập; không vẽ lại, bóp méo, đổi màu, đổi nội dung hoặc biến toàn bộ theme thành fantasy/hồng tím. Màu hồng tím chỉ làm điểm nhấn quanh nhận diện nếu cần.
+- Thẻ quân sự cao cấp, kim loại tối, viền vàng, foil holographic có kiểm soát. Nam và nữ phân biệt bằng nhãn rõ ràng, không chỉ màu.
+- Không sao chép tài sản game không có quyền sử dụng; ưu tiên cảnh/texture nguyên bản. Mockup là tham chiếu bố cục và mood, không phải ảnh nền của website.
+
+## 3. Responsive layout
+
+Một DOM và một nguồn state; CSS Grid/Flex + media queries để đổi bố cục, không tạo hai ứng dụng riêng. Các kích thước dưới đây là mặc định triển khai, có thể tinh chỉnh để tránh tràn.
+
+### Desktop (>= 1024 CSS px)
+
+```text
++----------------------------------------------------------+
+| LOGO GỐC         GHÉP ĐÔI XÓM NGHÈO                        |
++--------------+----------------------------+--------------+
+| BẢNG NAM     |      THẺ NAM + THẺ NỮ      | BẢNG NỮ      |
+| số còn lại   |      sân khấu rút thẻ      | số còn lại   |
+| danh sách    |      kết quả ghép đôi      | danh sách    |
+| cuộn riêng   |      [RÚT THẺ GHÉP ĐÔI]    | cuộn riêng   |
++--------------+----------------------------+--------------+
+| LỊCH SỬ GHÉP ĐÔI                                          |
++----------------------------------------------------------+
+```
+
+- Sân khấu trung tâm chiếm khoảng 50–60% chiều rộng khả dụng; hai bảng cân đối. Nam bên trái, nữ bên phải (giữ skeleton hiện tại).
+- Tối ưu 16:9 khi trình chiếu, nhưng không ép toàn trang vào canvas 16:9 cố định. Danh sách dài cuộn độc lập; lịch sử có thể cuộn dọc trang.
+- Logo không lấn vùng thẻ; CTA, tên kết quả và hai thẻ là điểm nhìn chính.
+
+### Mobile / tablet (< 1024 CSS px)
+
+```text
++----------------------------+
+| LOGO + TÊN SỰ KIỆN         |
+| SỐ NAM / NỮ CÒN LẠI        |
+|    THẺ NAM  +  THẺ NỮ      |
+|       KẾT QUẢ              |
+| [ RÚT THẺ GHÉP ĐÔI ]       |
+| [ NAM ] [ NỮ ] [ LỊCH SỬ ] |
+| nội dung tab đang chọn     |
++----------------------------+
+```
+
+- Ưu tiên khu rút thẻ, kết quả và nút chính ngay đầu trang. Hai thẻ thu nhỏ cạnh nhau nếu đủ chỗ; tại màn hình rất hẹp được xếp dọc, không làm chữ khó đọc.
+- Danh sách nam, nữ và lịch sử là các tab có thể bấm; vẫn dùng chung dữ liệu với desktop. Không phụ thuộc hover. Tab hoạt động bằng touch/bàn phím, có trạng thái selected rõ ràng.
+- Không tràn ngang tại 320 CSS px; vùng chạm nút chính/tab tối thiểu 44×44 CSS px, cỡ chữ nội dung ưu tiên >=14px (nhãn phụ có thể nhỏ hơn nếu đọc rõ).
+- Dùng nền portrait riêng, không kéo giãn hoặc chỉ crop nền desktop. Tôn trọng safe-area, hướng xoay và chiều cao viewport động; không khóa cuộn trang.
+
+## 4. Layer architecture (bắt buộc)
+
+| Layer | Nội dung | Kỹ thuật |
+|---|---|---|
+| L0 Background | Ảnh cảnh chiến trường desktop/mobile riêng biệt | CSS background hoặc picture, cover, điểm neo có chủ đích |
+| L1 Environment | Vignette, scrim tối, fog/khói/bụi/HUD nhẹ | CSS gradient, pseudo-element, asset trong suốt tùy chọn; pointer-events: none |
+| L2 UI structure | Header, roster, sân khấu, result, button, history, tab | HTML semantic + CSS Grid/Flex; panel, border, texture độc lập |
+| L3 Animated cards | Hai thẻ, shuffle/draw/flip, holographic foil, ánh sáng xác nhận | GSAP + CSS 3D + VGPU nếu hỗ trợ |
+| L4 Data/content | Tên, đếm số lượng, trạng thái, kết quả, lịch sử | Text/DOM thật, JS state chung |
+
+- Đây là phân lớp logic, không bắt buộc 5 container phủ kín màn hình. CSS stacking context/z-index phải giữ chữ và nút phía trên nền, thẻ không che nút/tab, overlay không bắt sự kiện.
+- Có thể thay ảnh nền hoặc tắt toàn bộ overlay/VGPU mà layout, tên, nút và ghép đôi vẫn hoạt động.
+- VGPU chỉ render hai thẻ trình diễn; không render mọi người chơi thành canvas. Dữ liệu tên và kết quả vẫn là DOM thật, kể cả khi có shader.
+
+## 5. Asset-first: tạo và duyệt trước khi polish UI
+
+Tạo tối thiểu 3 hướng cảnh nền khác nhau, mỗi hướng có desktop landscape và mobile portrait được bố cục độc lập nhưng cùng bối cảnh:
+
+| Concept | Hướng cảnh | Thành phần |
+|---|---|---|
+| A – Airdrop | Đồng cỏ chiến trường lúc hoàng hôn | Thùng thính, khói đỏ ở rìa, đồi xa |
+| B – Tactical outpost | Trạm tiền tiêu công nghiệp, tông lạnh | Tháp canh, công trình, ánh đèn xa |
+| C – Final zone | Địa hình chiến trường bụi mù | Đường đất, đồi núi, dù xa, ánh sáng điện ảnh |
+
+- Background **chỉ là cảnh**: không logo, tên sự kiện, chữ, người chơi, khung panel, thẻ, nút, kết quả, watermark. Giữ trung tâm và vùng đặt UI ít chi tiết; đạo cụ chủ yếu ở rìa. Không làm sẵn ảnh mockup rồi dùng làm nền.
+- Đích asset: desktop 1920×1080 (16:9), mobile 1080×1920 (9:16), WebP nén tối ưu; nếu công cụ chỉ xuất kích thước gần đúng, chuẩn hóa mà không kéo méo. Mục tiêu mỗi ảnh nền production <=500 KB nếu giữ được chất lượng. Chỉ tải nền tương ứng viewport, không tải đồng thời cả bộ concept.
+- Đưa thumbnail/preview 3 concept, kèm bản desktop và mobile để chủ sở hữu chọn. Có thể dựng khung responsive song song bằng nền CSS tạm; không tự chốt visual cuối khi chưa duyệt nền.
+- Nếu agent không có công cụ sinh ảnh: báo rõ, cung cấp prompt cho từng asset; không giả nhận ảnh đã tạo, không thay bằng screenshot UI nguyên khối.
+
+Cấu trúc tối giản đề xuất:
+
+```text
+public/assets/
+  logo.webp                    # logo gốc; dùng đúng file người dùng cung cấp
+  backgrounds/
+    a-desktop.webp
+    a-mobile.webp
+    b-desktop.webp
+    b-mobile.webp
+    c-desktop.webp
+    c-mobile.webp
+  overlays/                    # chỉ tạo nếu thật sự cần
+    smoke.webp                 # alpha trong suốt
+    dust.webp                  # alpha trong suốt
+  cards/                       # texture/decor riêng, nếu cần
+  sounds/                      # tùy chọn
+```
+
+- Khung panel, button, divider, tab, result banner ưu tiên CSS/SVG đơn giản. Icon SVG độc lập. Chỉ tạo thêm ảnh trang trí khi CSS không đủ; không bắt buộc sinh hàng chục asset.
+- Logo chưa có trong skeleton; nếu chưa tìm được bản gốc, giữ placeholder hoặc ẩn logo và báo thiếu, không tự tạo logo thay thế.
+
+## 6. Tương tác rút thẻ
+
+Một lần bấm, một kết quả từ `drawPair()`, một timeline:
+
+1. Kiểm tra pool nam/nữ, khóa CTA/reset, nhận cặp kết quả trước khi animation bắt đầu.
+2. Hai bộ thẻ xáo nhẹ; thẻ nam rút ra, lật và hiện tên.
+3. Thẻ nữ rút ra, lật và hiện tên sau nam.
+4. Quét foil/ánh sáng, xác nhận ghép đôi, hiện hai tên rõ ràng.
+5. Gạch tên hai người khỏi pool khả dụng, thêm lịch sử, mở khóa cho lượt tiếp theo hoặc báo hết người.
+
+- Tổng thời lượng mục tiêu 4–7 giây, có reduced-motion (hiển thị nhanh), không buộc người dùng bấm từng thẻ.
+- Animation không chọn lại kết quả; không phát sinh kết quả trong shader. Một lượt chỉ tạo một cặp, không lặp người. Dùng ID để so khớp, không dựa vào tên. Nếu pool lệch số lượng thì giữ người dư, dừng khi một pool hết.
+- Kiểm tra VGPU example chính thức, dùng fallback CSS khi thiếu WebGPU/khởi tạo lỗi/device lost. Không để lỗi đồ họa khóa lượt. Trên mobile giảm hiệu ứng hạt, blur, shader resolution nếu cần; không render loop ngoài màn hình khi không cần.
+- Ghép chỉ định sau này do backend kiểm tra bảng riêng và giữ chỗ nữ đã được chỉ định. Không thực hiện trong UI thật. Thể lệ khi vận hành phải công bố cơ chế ghép ngẫu nhiên kết hợp chỉ định.
+
+## 7. Không được làm
+
+- Không tạo một ảnh lớn chứa toàn UI hoặc cắt screenshot thành các panel tĩnh; không hardcode tên và kết quả vào ảnh.
+- Không lấy layout desktop rồi thu nhỏ cả trang bằng transform scale hoặc canvas cố định; không thiết kế mobile chỉ bằng crop desktop.
+- Không đổi chủ đề thành fantasy, casino, pastel/neon toàn trang; không làm lại logo.
+- Không thêm framework, Docker, database/backend, hệ thống quản trị hoặc feature chưa được yêu cầu. Không tạo thêm tầng kiến trúc chỉ để tổ chức.
+- Không chặn demo vì VGPU, asset tùy chọn hoặc audio lỗi. Không tự viết shader engine thay VGPU. Không ghi secret/real data vào repo.
+- Không dùng ảnh mockup làm bằng chứng website đã chạy; không tự tuyên bố PASS nếu chưa kiểm thử.
+
+## 8. Checklist nghiệm thu tối thiểu
+
+- [ ] A1: Có 3 hướng background, mỗi hướng có hai ảnh desktop/mobile độc lập; không chứa UI; chủ sở hữu chọn concept trước khi chốt hình ảnh.
+- [ ] A2: Đúng tên sự kiện, logo gốc riêng, chủ đề PUBG rõ ràng; typography và tương phản dễ đọc.
+- [ ] A3: Kiểm tra viewport 1920×1080, 1366×768, 768×1024, 390×844, 360×800, 320px chiều rộng; không tràn ngang/đè chữ, CTA dùng được, tab và roster hoạt động. Chụp màn hình desktop + mobile thực tế.
+- [ ] A4: Tắt background/overlay/VGPU vẫn dùng được UI; dữ liệu thay đổi độc lập với asset; tên dài và danh sách 50 người mỗi nhóm không phá layout.
+- [ ] A5: Một lần click → nam lật trước nữ → kết quả đúng dữ liệu đã nhận; nhấn nhanh nhiều lần không tạo cặp trùng; gạch tên, lịch sử và reset hoạt động; thử pool lẻ và hết người.
+- [ ] A6: VGPU trên thiết bị hỗ trợ (nếu đã tích hợp); thử tắt WebGPU, mô phỏng lỗi renderer, reduced-motion; vẫn kết thúc lượt và hiện đúng kết quả. Báo rõ môi trường không kiểm thử được.
+- [ ] A7: `npm install` và `npm run build` thành công; kiểm tra preview `npm run preview` trên desktop/mobile; không có lỗi JS không xử lý hoặc asset 404. Build có thể đưa lên Vercel mà không cần Docker.
+
+## 9. Cách giao việc nhanh cho agent
+
+Đọc repo và spec → tạo 3 cặp ảnh nền + preview → dựng HTML/CSS responsive với mock data → tích hợp GSAP/VGPU → chạy checklist → bàn giao commit và ảnh chụp trình duyệt. Có thể làm khung UI trong lúc chưa duyệt asset, nhưng chỉ polish concept được chọn. Không cần thêm tài liệu ngoài spec, README và báo cáo ngắn cuối lượt.
+
+Bàn giao: danh sách file thay đổi, lệnh chạy, ảnh desktop/mobile, kết quả checklist (PASS/FAIL/NOT TESTED), các thiếu sót thực tế. Không tự deploy hoặc mở rộng phạm vi nếu chưa được yêu cầu.
