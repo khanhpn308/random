@@ -102,12 +102,21 @@ public/assets/
     b-mobile.webp
     c-desktop.webp
     c-mobile.webp
-  overlays/                    # chỉ tạo nếu thật sự cần
-    smoke.webp                 # alpha trong suốt
-    dust.webp                  # alpha trong suốt
+  overlays/
+    smoke-red.webp             # khói đỏ Airdrop, alpha
+    grass-golden.webp           # cỏ ngụy trang, alpha
+    fog-bluegray.webp           # sương mặt đất, alpha
+    searchlight-amber.webp      # tia đèn rọi Outpost, alpha
+    dust-khaki.webp             # bụi Final Zone, alpha
+    supply-drops.webp           # dù tiếp tế Airdrop, alpha
   cards/                       # texture/decor riêng, nếu cần
   sounds/                      # tùy chọn
 ```
+
+- Bộ asset đã duyệt gồm ba concept Airdrop, Tactical Outpost và Final Zone; mỗi concept có background desktop 1920×1080 và mobile 1080×1920 độc lập, lưu WebP.
+- Overlay là WebP có alpha transparency, được đặt thành các phần tử L1 riêng; không ghép vào background. GSAP điều khiển khói, sương, cỏ, dù, đèn rọi và bụi. Không dùng video/GIF toàn cảnh.
+- Scene mặc định là Airdrop; dùng query `?scene=airdrop`, `?scene=outpost` hoặc `?scene=final-zone` để preview từng concept.
+- Chỉ tải background theo viewport và overlay cần thiết cho scene đang chọn. Dừng animation khi tab bị ẩn; tôn trọng `prefers-reduced-motion`. Khi thiếu asset, giữ fallback nền CSS và không khóa chức năng ghép đôi.
 
 - Khung panel, button, divider, tab, result banner ưu tiên CSS/SVG đơn giản. Icon SVG độc lập. Chỉ tạo thêm ảnh trang trí khi CSS không đủ; không bắt buộc sinh hàng chục asset.
 - Logo chưa có trong skeleton; nếu chưa tìm được bản gốc, giữ placeholder hoặc ẩn logo và báo thiếu, không tự tạo logo thay thế.

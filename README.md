@@ -4,20 +4,41 @@ Prototype giao diện ghép đôi nam – nữ, phong cách PUBG / tactical. Log
 
 ## Chạy local
 
-```bash
+\`\`\`bash
 npm install
 npm run dev
-```
+\`\`\`
 
-`npm run build` tạo bản tĩnh trong `dist/`. Chỉ dùng Vite, Vanilla JS, CSS và GSAP; không React, không backend/database ở giai đoạn UI.
+\`npm run build\` tạo bản tĩnh trong \`dist/\`. Stack giữ nguyên Vite, Vanilla JS, CSS và GSAP; không React, không backend/database ở giai đoạn UI.
+
+## Cài đặt environment assets
+
+Tải gói \`xom-ngheo-environment-assets.zip\` và giải nén tại thư mục gốc repository. Gói chứa đúng cấu trúc \`public/assets/backgrounds/\` và \`public/assets/overlays/\`.
+
+- 6 background WebP: 3 concept × desktop 1920×1080 và mobile 1080×1920.
+- 6 transparent overlay WebP: red smoke, golden grass, ground fog, amber searchlight, khaki dust và supply drops.
+- Overlay giữ alpha transparency; mỗi concept chỉ tải những overlay cần thiết.
+
+## Preview ba concept
+
+- \`/?scene=airdrop\` — khói thính, cỏ, sương và dù tiếp tế.
+- \`/?scene=outpost\` — đèn rọi chuyển động và sương mặt đất.
+- \`/?scene=final-zone\` — bụi bay, cỏ và sương chiến trường.
+
+Mặc định là Airdrop. Background tự chọn ảnh desktop/mobile theo viewport. GSAP tạm dừng khi tab trình duyệt bị ẩn; \`prefers-reduced-motion\` giữ overlay ở trạng thái tĩnh.
 
 ## Phạm vi
 
-- Hai danh sách nam/nữ, dữ liệu demo, rút thẻ nam trước rồi nữ, kết quả và lịch sử, loại người đã ghép khỏi pool, reset demo.
-- Kết quả được quyết định trước animation. `drawPair()` trong `app.js` là mock cục bộ, sau này thay bằng API backend. Không dùng dữ liệu thật hoặc quy tắc riêng tư trong frontend công khai. Nếu triển khai ghép chỉ định, công bố thể lệ.
+- Hai danh sách nam/nữ, dữ liệu demo, rút thẻ, kết quả và lịch sử, loại người đã ghép khỏi pool, reset demo.
+- Kết quả được quyết định trước animation. \`drawPair()\` trong \`app.js\` là mock cục bộ, sau này thay bằng API backend. Không dùng dữ liệu thật hoặc quy tắc riêng tư trong frontend công khai. Nếu triển khai ghép chỉ định, công bố thể lệ.
 - VGPU: [Holographic Card](https://vgpu.sh/examples/holographic-card) là reference cho lớp foil. Chưa tích hợp WebGPU; CSS foil là fallback chạy ngay. Giữ phần renderer độc lập với logic và GSAP.
-- Đặt logo gốc tại `public/assets/logo.webp` (hoặc sửa đường dẫn trong HTML). Logo và ảnh nền chính thức chưa có trong skeleton. Chỉ sử dụng tài sản được phép.
+- Đặt logo gốc tại \`public/assets/logo.webp\` (hoặc sửa đường dẫn trong HTML). Không tự tạo logo thay thế.
 
-## Ưu tiên tiếp theo
+## Kiểm thử
 
-Hoàn thiện theme PUBG, thẻ và choreography; sau khi duyệt UI mới nối backend. Không mở rộng scope.
+\`\`\`bash
+npm run build
+npm run preview
+\`\`\`
+
+Kiểm tra ba query scene trên desktop và mobile; kiểm tra fallback khi thiếu asset và \`prefers-reduced-motion\`.
