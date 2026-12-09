@@ -1,9 +1,10 @@
-# Environment assets
+# Xóm Nghèo — Environment Asset Pack
 
-Asset pack dùng cho L0 Background và L1 Environment của GHÉP ĐÔI XÓM NGHÈO.
+Copy the `backgrounds/` and `overlays/` directories into `public/assets/` in the repository.
 
-- \`backgrounds/\`: ba concept, mỗi concept có desktop 1920×1080 và mobile 1080×1920 riêng.
-- \`overlays/\`: transparent WebP có alpha; được GSAP điều khiển độc lập, không ghép cứng vào ảnh nền.
-- Preview: \`?scene=airdrop\`, \`?scene=outpost\`, \`?scene=final-zone\`.
+## Preview scenes
+- `?scene=airdrop` — red supply-drop smoke, grass, ground fog and distant supply drops.
+- `?scene=outpost` — moving amber searchlight and blue-gray ground fog.
+- `?scene=final-zone` — drifting khaki dust, grass and atmospheric fog.
 
-Logo gốc vẫn là asset riêng tại \`logo.webp\`; không thay thế bằng logo dựng tự động.
+All overlay WebP files preserve alpha transparency. Desktop and mobile backgrounds are separately composed.

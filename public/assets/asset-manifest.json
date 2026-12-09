@@ -1,0 +1,126 @@
+{
+  "backgrounds": {
+    "airdrop-desktop.webp": {
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 134664,
+      "alpha": false,
+      "source": "sunset_airdrop_over_misty_battleground.png"
+    },
+    "airdrop-mobile.webp": {
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 161186,
+      "alpha": false,
+      "source": "golden_hour_valley_watchtower.png"
+    },
+    "outpost-desktop.webp": {
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 133146,
+      "alpha": false,
+      "source": "cinematic_military_outpost_at_dusk.png"
+    },
+    "outpost-mobile.webp": {
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 182566,
+      "alpha": false,
+      "source": "tactical_outpost_at_blue_hour.png"
+    },
+    "final-zone-desktop.webp": {
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 138176,
+      "alpha": false,
+      "source": "stormy_final_zone_valley.png"
+    },
+    "final-zone-mobile.webp": {
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 139812,
+      "alpha": false,
+      "source": "crimson_airdrop_over_amber_highlands.png"
+    }
+  },
+  "overlays": {
+    "smoke-red.webp": {
+      "size": [
+        820,
+        1451
+      ],
+      "bytes": 228856,
+      "alpha": true,
+      "transparent_ratio": 0.482,
+      "source": "crimson_airdrop_smoke_plume.png"
+    },
+    "grass-golden.webp": {
+      "size": [
+        1400,
+        864
+      ],
+      "bytes": 445922,
+      "alpha": true,
+      "transparent_ratio": 0.72,
+      "source": "golden_battlefield_grass_cluster.png"
+    },
+    "fog-bluegray.webp": {
+      "size": [
+        1800,
+        383
+      ],
+      "bytes": 178696,
+      "alpha": true,
+      "transparent_ratio": 0.231,
+      "source": "cinematic_blue_gray_ground_fog_overlay.png"
+    },
+    "searchlight-amber.webp": {
+      "size": [
+        1200,
+        819
+      ],
+      "bytes": 186780,
+      "alpha": true,
+      "transparent_ratio": 0.414,
+      "source": "warm_amber_searchlight_beam.png"
+    },
+    "dust-khaki.webp": {
+      "size": [
+        1800,
+        600
+      ],
+      "bytes": 344762,
+      "alpha": true,
+      "transparent_ratio": 0.182,
+      "source": "cinematic_khaki_dust_gust.png"
+    },
+    "supply-drops.webp": {
+      "size": [
+        594,
+        327
+      ],
+      "bytes": 23148,
+      "alpha": true,
+      "transparent_ratio": 0.841,
+      "source": "three_sunset_supply_drops.png"
+    }
+  },
+  "notes": [
+    "Backgrounds are separate desktop/mobile compositions; do not crop one into the other.",
+    "Overlay files are WebP with alpha transparency.",
+    "Extract this ZIP at the repository root; it already contains public/assets/backgrounds and public/assets/overlays.",
+    "The animated scene selector uses ?scene=airdrop, ?scene=outpost, or ?scene=final-zone."
+  ]
+}
