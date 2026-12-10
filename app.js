@@ -58,7 +58,7 @@ const reveal = createCardReveal({
     $('result').textContent = states.map((s,i)=>s==='revealed'?pair[i?'female':'male'].name:'?').join(' + ');
     $('both').disabled = !states.includes('hidden');
     $('status').textContent = states.every(s=>s==='revealed')?'GHÉP ĐÔI THÀNH CÔNG':states.includes('revealing')?'ĐANG MỞ THẺ':'CHỜ MỞ THẺ';
-    $('reveal-hint').textContent = states.every(s=>s==='revealed')?'Cặp đôi đã được xác nhận.':'Chạm từng thẻ hoặc vùng trống để mở các thẻ còn úp.';
+    $('reveal-hint').textContent = states.every(s=>s==='revealed')?'':'Chạm từng thẻ hoặc vùng trống để mở các thẻ còn úp.';
   },
   onComplete(pair) {
     pairs.push(pair);

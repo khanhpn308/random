@@ -138,7 +138,7 @@ Một lần bấm nút RÚT THẺ GHÉP ĐÔI, một kết quả từ `drawPair(
    - Click/tap vào thẻ nữ: chỉ lật thẻ nữ và hiện tên nữ.
    - Click/tap vào vùng trống bên ngoài hai thẻ trên màn hình ghép đôi: lật đồng thời cả hai thẻ nếu cả hai còn úp; nếu một thẻ đã mở thì chỉ lật thẻ còn lại.
    - Click/tap lại thẻ đã mở không làm gì; không lật ngược, không mở thẻ bên kia, không chọn lại kết quả.
-4. Sau khi cả hai thẻ đã lật xong, quét foil/ánh sáng, xác nhận ghép đôi, hiện hai tên rõ ràng.
+4. Sau khi cả hai thẻ đã lật xong, quét foil/ánh sáng, xác nhận ghép đôi, hiện hai tên rõ ràng. Xóa nội dung hướng dẫn bên dưới CTA khi hoàn tất; không hiển thị thêm dòng "Cặp đôi đã được xác nhận.".
 5. Chỉ một lần khi hoàn tất: loại hai người khỏi danh sách đang hiển thị (không xóa khỏi dữ liệu gốc), thêm lịch sử, cập nhật số lượng còn lại, mở khóa cho lượt tiếp theo hoặc báo hết người.
 
 ### Quy tắc tương tác
