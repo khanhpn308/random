@@ -11,25 +11,16 @@ npm run dev
 
 `npm run build` tạo bản tĩnh trong `dist/`. Stack giữ nguyên Vite, Vanilla JS, CSS và GSAP; không React, không backend/database ở giai đoạn UI.
 
-## Cài đặt environment assets
+## Airdrop V4.5 — thiết kế environment đã duyệt
 
-12 asset WebP đã có sẵn trong repository tại `public/assets/backgrounds/` và `public/assets/overlays/`.
+Asset production đã nằm trong `public/assets/backgrounds/` và `public/assets/overlays/`. Không cần upload thủ công. Nền sạch desktop 1920×968 và mobile 935×1920 giữ tỉ lệ ảnh đã nghiệm thu; production dùng cover không kéo méo. Hai concept Outpost/Final Zone giữ làm tham chiếu.
 
-- 6 background WebP: 3 concept × desktop 1920×1080 và mobile 1080×1920.
-- 6 transparent overlay WebP: red smoke, golden grass, ground fog, amber searchlight, khaki dust và supply drops.
-- Overlay giữ alpha transparency; mỗi concept chỉ tải những overlay cần thiết.
+L1 gồm 3 dù rơi độc lập, 4 cụm sương cục bộ nhanh hơn 25%, 6 cụm cỏ đung đưa, khói đỏ rising-puff V3.1 và 2 occluder đá phía trước cỏ cho từng viewport. `environment.js` và `airdrop-smoke.css` điều khiển scene, độc lập với `app.js` và logic thẻ.
 
-## Airdrop — Smoke V3
-
-Concept Airdrop đã được chọn. Hai concept còn lại lưu làm tham chiếu. L1 phát các cụm khói độc lập từ miệng thùng, bay lên, nở rộng và tan dần. Không lắc cả cột khói.
-
-Cần bổ sung 5 file WebP của gói V3 (chưa có trong repo tại thời điểm commit source):
-
-- `public/assets/backgrounds/airdrop-clean-desktop.webp`
-- `public/assets/backgrounds/airdrop-clean-mobile.webp`
-- `public/assets/overlays/smoke-puff-1.webp`, `smoke-puff-2.webp`, `smoke-puff-3.webp`
-
-Nếu thiếu nền sạch, frontend dùng background Airdrop cũ và không bật emitter mới để tránh chồng khói. `?motion=off` tạm dừng môi trường. Tôn trọng reduced-motion và tab ẩn trong production. GSAP vẫn điều khiển animation thẻ.
+- `?motion=off`: dừng animation môi trường.
+- `?environment=off`: tắt toàn bộ L0/L1.
+- Tôn trọng reduced-motion và tab ẩn. Nếu thiếu nền mới, dùng nền cũ không có overlay động.
+- Giữ GSAP cho animation thẻ, không thêm dependency.
 
 ## Phạm vi
 

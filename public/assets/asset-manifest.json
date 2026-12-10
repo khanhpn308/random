@@ -53,6 +53,26 @@
       "bytes": 161186,
       "alpha": false,
       "source": "golden_hour_valley_watchtower.png"
+    },
+    "airdrop-clean-desktop.webp": {
+      "size": [
+        1920,
+        968
+      ],
+      "bytes": 211030,
+      "alpha": false,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "a81d53acd370a3676702f7cd187d170a078dff83"
+    },
+    "airdrop-clean-mobile.webp": {
+      "size": [
+        935,
+        1920
+      ],
+      "bytes": 139732,
+      "alpha": false,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "a88423c88f9c11571fde49bb8f12ebfd058a585a"
     }
   },
   "overlays": {
@@ -115,12 +135,142 @@
       "alpha": true,
       "transparent_ratio": 0.841,
       "source": "three_sunset_supply_drops.png"
+    },
+    "smoke-puff-1.webp": {
+      "size": [
+        384,
+        384
+      ],
+      "bytes": 33562,
+      "alpha": true,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "881e653be002fbbcafe712ebe69978f86a947448"
+    },
+    "smoke-puff-2.webp": {
+      "size": [
+        384,
+        384
+      ],
+      "bytes": 35470,
+      "alpha": true,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "5e3faa59a7976e4240c30c8f0619fce199d74d67"
+    },
+    "smoke-puff-3.webp": {
+      "size": [
+        384,
+        384
+      ],
+      "bytes": 33690,
+      "alpha": true,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "48de653fee189316b939257997044d1e451c84d7"
+    },
+    "drop1.webp": {
+      "size": [
+        224,
+        241
+      ],
+      "bytes": 13494,
+      "alpha": true,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "66df7c23cd2c598c8ad6ab14c8d1565670d8725f"
+    },
+    "drop2.webp": {
+      "size": [
+        115,
+        138
+      ],
+      "bytes": 6384,
+      "alpha": true,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "e4c8c02ed5379fd825205c4371381ee49a1b9b7d"
+    },
+    "drop3.webp": {
+      "size": [
+        71,
+        84
+      ],
+      "bytes": 2908,
+      "alpha": true,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "719af13250663f8cab0417a77c76ec67c62af536"
+    },
+    "grass1.webp": {
+      "size": [
+        520,
+        864
+      ],
+      "bytes": 182382,
+      "alpha": true,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "67f76f496f1c0474523578c5a6ae52c99ace13ec"
+    },
+    "grass2.webp": {
+      "size": [
+        510,
+        597
+      ],
+      "bytes": 143292,
+      "alpha": true,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "0efcb4d5c6adb1c0f235765b21f502f00a8dd275"
+    },
+    "grass3.webp": {
+      "size": [
+        400,
+        514
+      ],
+      "bytes": 88632,
+      "alpha": true,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "f0702acc26d9d6a5912fb07674bdcafcee14911c"
+    },
+    "rock-desktop-left.webp": {
+      "size": [
+        399,
+        206
+      ],
+      "bytes": 67078,
+      "alpha": true,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "045fd53b57d3c693d3275bee5918c1842a325ff0"
+    },
+    "rock-desktop-right.webp": {
+      "size": [
+        300,
+        150
+      ],
+      "bytes": 42208,
+      "alpha": true,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "7beee4fd9326ec52cec540033d32f54e2dbb3af9"
+    },
+    "rock-mobile-left.webp": {
+      "size": [
+        418,
+        341
+      ],
+      "bytes": 87022,
+      "alpha": true,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "bf7fd0aab6c6ec3d1bc383f5a57262ba870767d3"
+    },
+    "rock-mobile-right.webp": {
+      "size": [
+        339,
+        368
+      ],
+      "bytes": 78046,
+      "alpha": true,
+      "source": "Airdrop V4.5 approved preview",
+      "git_blob_sha": "5ed277e8601848f362d0713d87cc78954c282dea"
     }
   },
   "notes": [
-    "Backgrounds are separate desktop/mobile compositions; do not crop one into the other.",
-    "Overlay files are WebP with alpha transparency.",
-    "Extract this ZIP at the repository root; it already contains public/assets/backgrounds and public/assets/overlays.",
-    "The animated scene selector uses ?scene=airdrop, ?scene=outpost, or ?scene=final-zone."
-  ]
+    "Approved desktop/mobile native aspect ratios are intentionally preserved; the production frame uses cover without stretching.",
+    "The old concept assets are retained only as references and fallback.",
+    "Airdrop V4.5 uses two clean backgrounds, three independent parachute sprites, three grass sprites instanced six times, one localized mist texture instanced four times, three smoke-puff sprites, and two foreground rock occluders per viewport."
+  ],
+  "active_scene": "airdrop-v4.5"
 }

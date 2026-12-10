@@ -1,18 +1,50 @@
-/* Airdrop: independent billboard puffs emitted from the crate. */
-.environment__emitter{position:absolute;left:92.6%;top:44.9%;width:17%;clip-path:inset(-200vh -200vw 100% -200vw);aspect-ratio:1;pointer-events:none;z-index:1;--rise:500px;--life:7s;--wind:40px}
-[data-mode=mobile] .environment__emitter{left:88.2%;top:60.5%;width:39%;--life:8s;--wind:18px}
+/* localized mist only */
+.mist{left:var(--x);top:var(--y);width:var(--w);height:var(--h);object-fit:fill;z-index:var(--z);filter:sepia(.65) saturate(.72) brightness(.95) blur(var(--blur));mask-image:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.92) 0%, rgba(0,0,0,.76) 36%, rgba(0,0,0,.38) 63%, transparent 84%);animation:mist-drift var(--duration) ease-in-out infinite alternate;animation-delay:var(--delay);transform-origin:center center}
+.mist[data-type=foreground]{filter:sepia(.7) saturate(.7) brightness(.96) blur(1.4px)}
+@keyframes mist-drift{from{transform:translate(var(--fromx),var(--fromy)) scale(var(--froms));opacity:var(--o)}to{transform:translate(var(--tox),var(--toy)) scale(var(--tos));opacity:calc(var(--o)*.82)}}
+
+/* localized rooted grass clumps */
+.grass-wrap{position:absolute;left:var(--x);top:var(--y);width:var(--w);z-index:5;transform:translateY(-100%);opacity:var(--o);pointer-events:none;overflow:visible}
+.grass-wrap img{width:100%;height:auto;display:block;transform-origin:50% 98%;animation:grass-wind var(--duration) ease-in-out infinite alternate;animation-delay:var(--delay);filter:brightness(.93) saturate(.92)}
+@keyframes grass-wind{from{transform:skewX(var(--a1)) rotate(var(--r1)) translateX(-1%)}to{transform:skewX(var(--a2)) rotate(var(--r2)) translateX(1%)}}
+
+/* parachutes */
+.drop-track{position:absolute;left:var(--x);top:var(--y);width:var(--w);z-index:1;animation:drop-fall var(--duration) linear infinite;animation-delay:var(--delay);opacity:0}
+.drop-track img{display:block;width:100%;height:auto;transform-origin:50% 12%;animation:drop-sway 4.6s ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes drop-fall{0%{transform:translate(0,0);opacity:0}8%{opacity:var(--o)}87%{opacity:var(--o)}100%{transform:translate(var(--drift),var(--fall));opacity:0}}
+@keyframes drop-sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+
+/* smoke v3.1 retained */
+.environment__emitter{position:absolute;left:92%;top:56.5%;width:17%;clip-path:inset(-200vh -200vw 100% -200vw);aspect-ratio:1;pointer-events:none;z-index:6;--rise:500px;--life:7s;--wind:40px}
+[data-mode=mobile] .environment__emitter{left:83.5%;top:63.5%;width:39%;--life:8s;--wind:18px}
 .environment__source-puff{position:absolute;left:0;top:0;width:21%;height:auto;transform:translate(-50%,-70%);transform-origin:50% 70%;opacity:.8;pointer-events:none;animation:airdrop-source .9s ease-in-out infinite alternate}
 @keyframes airdrop-source{from{transform:translate(-50%,-70%) scale(.86);opacity:.72}to{transform:translate(-50%,-70%) scale(1.12);opacity:.9}}
 .environment.motion-paused .environment__source-puff{animation-play-state:paused}
 .environment__puff{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;opacity:0;transform-origin:center;animation:airdrop-rise var(--life) linear infinite;animation-delay:var(--delay);pointer-events:none;user-select:none}
-@keyframes airdrop-rise{
- 0%{transform:translate(-50%,-49%) scale(.12) rotate(var(--turn));opacity:.45}
- 5%{opacity:.74}
- 18%{transform:translate(calc(-50% + var(--drift)*.14),calc(-50% - var(--rise)*.14)) scale(.38) rotate(calc(var(--turn) + 4deg));opacity:.82}
- 44%{transform:translate(calc(-50% + var(--drift)*.43),calc(-50% - var(--rise)*.43)) scale(.78) rotate(calc(var(--turn) + 11deg));opacity:.72}
- 76%{transform:translate(calc(-50% + var(--drift)*.76),calc(-50% - var(--rise)*.76)) scale(1.23) rotate(calc(var(--turn) + 20deg));opacity:.38}
- 100%{transform:translate(calc(-50% + var(--drift)),calc(-50% - var(--rise))) scale(1.62) rotate(calc(var(--turn) + 28deg));opacity:0}
-}
+@keyframes airdrop-rise{0%{transform:translate(-50%,-49%) scale(.12) rotate(var(--turn));opacity:.45}5%{opacity:.74}18%{transform:translate(calc(-50% + var(--drift)*.14),calc(-50% - var(--rise)*.14)) scale(.38) rotate(calc(var(--turn) + 4deg));opacity:.82}44%{transform:translate(calc(-50% + var(--drift)*.43),calc(-50% - var(--rise)*.43)) scale(.78) rotate(calc(var(--turn) + 11deg));opacity:.72}76%{transform:translate(calc(-50% + var(--drift)*.76),calc(-50% - var(--rise)*.76)) scale(1.23) rotate(calc(var(--turn) + 20deg));opacity:.38}100%{transform:translate(calc(-50% + var(--drift)),calc(-50% - var(--rise))) scale(1.62) rotate(calc(var(--turn) + 28deg));opacity:0}}
 .environment:not(.is-loaded) .environment__emitter,.environment:not(.clean-airdrop) .environment__emitter{visibility:hidden}
 .environment.motion-paused .environment__puff{animation-play-state:paused}
-.environment.reduced-motion .environment__puff{animation-play-state:paused}
+.environment.motion-paused *{animation-play-state:paused!important}.hide-mist .mist,.hide-grass .grass-wrap,.hide-drops .drop-track,.hide-smoke .environment__emitter{visibility:hidden!important}
+
+/* Keep the exact new source compositions; no stretching or viewport crop in this preview. */
+
+.mist{filter:sepia(.7) saturate(.82) brightness(.98) blur(var(--blur));mask-image:radial-gradient(ellipse at 50% 50%,#000 8%,#000c 39%,#0005 62%,transparent 81%);}
+@keyframes grass-wind{0%{transform:skewX(var(--a1)) rotate(var(--r1))}100%{transform:skewX(var(--a2)) rotate(var(--r2))}}
+
+/* Pixel-registered foreground rock occluders: grass is behind the original rock silhouettes. */
+.rock-occluder{position:absolute;display:block;left:var(--x);top:var(--y);width:var(--w);height:var(--h);z-index:7;pointer-events:none;user-select:none;}
+.environment:not(.is-loaded) .rock-occluder{visibility:hidden}
+
+/* Production L0/L1: shared photo coordinates and stable foreground occlusion. */
+.environment__frame { position:absolute; isolation:isolate; transform:none; }
+.environment__background { object-fit:fill; }
+.environment__layer { opacity:var(--o,1); }
+.environment__scrim { background:linear-gradient(180deg,#080b0908,#080b0914 50%,#080b0925); }
+.environment__vignette { background:none; }
+.environment:not(.clean-airdrop) .mist,
+.environment:not(.clean-airdrop) .grass-wrap,
+.environment:not(.clean-airdrop) .drop-track,
+.environment:not(.clean-airdrop) .rock-occluder { visibility:hidden; }
+.environment [hidden] { display:none!important; }
+.environment.environment-off { display:none; }
+.environment.motion-paused * { animation-play-state:paused!important; }

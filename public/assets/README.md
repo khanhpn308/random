@@ -1,10 +1,8 @@
-# Xóm Nghèo — Environment Asset Pack
+# Airdrop V4.5 — Environment assets
 
-Copy the `backgrounds/` and `overlays/` directories into `public/assets/` in the repository.
+Bộ chính thức đã được chủ sở hữu duyệt. Xem `asset-manifest.json` để biết kích thước và danh sách file.
 
-## Preview scenes
-- `?scene=airdrop` — red supply-drop smoke, grass, ground fog and distant supply drops.
-- `?scene=outpost` — moving amber searchlight and blue-gray ground fog.
-- `?scene=final-zone` — drifting khaki dust, grass and atmospheric fog.
-
-All overlay WebP files preserve alpha transparency. Desktop and mobile backgrounds are separately composed.
+- L0: `backgrounds/airdrop-clean-desktop.webp`, `airdrop-clean-mobile.webp`.
+- L1: `drop1.webp`–`drop3.webp`, `grass1.webp`–`grass3.webp`, `fog-bluegray.webp`, `smoke-puff-1.webp`–`smoke-puff-3.webp`, `rock-{desktop,mobile}-{left,right}.webp` trong `overlays/`.
+- Đá được giữ nguyên trong nền và dùng lớp alpha trùng vị trí phía trên cỏ để tạo occlusion.
+- Asset concept cũ chỉ dùng tham chiếu/fallback. Không cần upload thêm bộ ZIP.
