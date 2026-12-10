@@ -16,6 +16,7 @@ export function mountAirdrop(root,{asset=(p)=>'./assets/'+p,mode=null,forceMotio
   function fit(){const aspect=currentMode==='mobile'?9/16:16/9;const w=Math.max(root.clientWidth,root.clientHeight*aspect);frame.style.width=w+'px';frame.style.height=w/aspect+'px';emitter.style.setProperty('--rise',(w/aspect*(currentMode==='mobile'?.56:.49))+'px')}
   function sync(){root.classList.toggle('motion-paused',paused||document.hidden||(!forceMotion&&reduced.matches));root.classList.toggle('reduced-motion',!forceMotion&&reduced.matches);}
   function particles(){emitter.replaceChildren();const n=currentMode==='mobile'?13:19;const life=currentMode==='mobile'?8:7;
+    const source=document.createElement('img');source.className='environment__source-puff';source.alt='';source.src=asset('overlays/smoke-puff-1.webp');emitter.append(source);
     for(let i=0;i<n;i++){const puff=document.createElement('img');puff.className='environment__puff';puff.alt='';puff.src=asset('overlays/smoke-puff-'+(i%3+1)+'.webp');puff.style.setProperty('--delay',(-life*i/n)+'s');puff.style.setProperty('--turn',((i*47%83)-41)+'deg');puff.style.setProperty('--drift',((i*17%67)-18+(currentMode==='mobile'?8:24))+'px');emitter.append(puff)}
   }
   function load(){const next=mode|| (mobile.matches?'mobile':'desktop');if(next===currentMode){fit();return}currentMode=next;root.dataset.mode=next;root.classList.remove('is-loaded','clean-airdrop');const token=++loadToken;
