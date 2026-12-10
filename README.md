@@ -35,7 +35,7 @@ L1 gồm 3 dù rơi độc lập, 4 cụm sương cục bộ nhanh hơn 25%, 6 c
 
 - Trang chính `index.html` dùng `app.js` + các module trong `cards/`. Click RÚT THẺ GHÉP ĐÔI, hai thẻ úp xuất hiện đồng thời; click từng thẻ hoặc vùng trống để mở các thẻ còn úp. Lịch sử cập nhật đúng một lần sau khi cả hai mở.
 - CSS 3D Motion V3 đã được nghiệm thu; không thay keyframe, easing, flip 1 s. GSAP vẫn giữ dependency nhưng không điều khiển flip V3. VGPU chưa tích hợp.
-- `public/assets/cards/hex-frame.svg` dùng chung cho cả mặt úp và mặt mở. `logo-xn.svg` là logo mặt úp. `logo-male.webp` và `logo-female.webp` là huy hiệu đại diện demo, không phải ảnh người thật. Bản WebP trong repo 128×128 có alpha, phù hợp slot nhỏ; có thể thay file cùng tên bằng bản 512×512. Gán `avatarUrl` cho player và bỏ `avatarKind: 'emblem'` để hiển thị ảnh thật (object-fit cover). Không có ảnh/lỗi tải: giữ khung trống.
+- `public/assets/cards/hex-frame.svg` dùng chung cho cả mặt úp và mặt mở. Mặt úp dùng `logo-back-male.webp` cho thẻ nam và `logo-back-female.webp` cho thẻ nữ; cả hai là logo line-art vàng, nền trong suốt, không có khung nền. `hex-frame.svg` vẫn phủ phía trên logo. `logo-male.webp` và `logo-female.webp` tiếp tục là huy hiệu đại diện demo ở mặt mở, không phải ảnh người thật. Bản WebP trong repo 128×128 có alpha, phù hợp slot nhỏ; có thể thay file cùng tên bằng bản 512×512. Gán `avatarUrl` cho player và bỏ `avatarKind: 'emblem'` để hiển thị ảnh thật (object-fit cover). Không có ảnh/lỗi tải: giữ khung trống.
 - Các PNG trong `public/assets/textures/` là mẫu texture tham chiếu; CSS render vật liệu và foil động.
 - `/reference/index.html` dẫn tới bản baseline độc lập `approved-v3-original.html`, không nhập module production; giữ nguyên để so sánh.
 
