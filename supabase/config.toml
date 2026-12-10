@@ -1,0 +1,13 @@
+# Local Supabase CLI configuration. Hosted Auth settings must also be set in Dashboard.
+project_id = "xom-ngheo-duo"
+
+[auth]
+enable_signup = false
+enable_anonymous_sign_ins = false
+
+[auth.email]
+enable_signup = false
+
+[functions.pairing]
+# Public /time; every protected route independently verifies the user JWT.
+verify_jwt = false
