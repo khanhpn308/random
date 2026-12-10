@@ -24,7 +24,7 @@ L1 gồm 3 dù rơi độc lập, 4 cụm sương cục bộ nhanh hơn 25%, 6 c
 
 ## Phạm vi
 
-- Hai danh sách nam/nữ chỉ hiển thị người chưa ghép; sau khi cặp được xác nhận, hai tên được loại khỏi bảng, bộ đếm cập nhật và lịch sử vẫn lưu kết quả. Dữ liệu gốc được giữ nguyên; hỗ trợ reset demo.
+- Hai danh sách nam/nữ chỉ hiển thị người chưa ghép; sau khi cặp được xác nhận, hai tên được loại khỏi bảng, bộ đếm cập nhật và lịch sử vẫn lưu kết quả. Dữ liệu gốc được giữ nguyên; tải lại trang để bắt đầu demo mới.
 - Kết quả được quyết định trước animation. `drawPair()` trong `app.js` là mock cục bộ, sau này thay bằng API backend. Không dùng dữ liệu thật hoặc quy tắc riêng tư trong frontend công khai. Nếu triển khai ghép chỉ định, công bố thể lệ.
 - VGPU: [Holographic Card](https://vgpu.sh/examples/holographic-card) là reference cho lớp foil. Chưa tích hợp WebGPU; CSS foil là fallback chạy ngay. Giữ phần renderer độc lập với logic và GSAP.
 - Đặt logo gốc tại `public/assets/logo.webp` (hoặc sửa đường dẫn trong HTML). Không tự tạo logo thay thế.
@@ -33,7 +33,7 @@ L1 gồm 3 dù rơi độc lập, 4 cụm sương cục bộ nhanh hơn 25%, 6 c
 
 - Card Skin: crest 82% (max 188px), avatar frame 78% (max 178px); logo mặt úp 60% × 56% của slot, tâm (50%, 43,5%); huy hiệu mặt mở 70% × 65%, tâm (50%, 46%); cả hai dùng contain, nằm trong viền nhỏ; khung và clip ảnh thật không đổi; bỏ nhãn giới tính riêng và mã serial trên thẻ, giữ tên người chơi. Không thay đổi asset gốc.
 
-- Trang chính `index.html` dùng `app.js` + các module trong `cards/`. Click RÚT THẺ GHÉP ĐÔI, hai bộ xào theo Riffle V4 rồi hai thẻ úp xuất hiện đồng thời; click từng thẻ hoặc vùng trống để mở các thẻ còn úp. Lịch sử cập nhật đúng một lần sau khi cả hai mở.
+- Trang chính `index.html` dùng `app.js` + các module trong `cards/`. Click RÚT THẺ GHÉP ĐÔI, hai bộ xào theo Riffle V4 rồi hai thẻ úp xuất hiện đồng thời; click từng thẻ hoặc vùng trống để mở các thẻ còn úp. Lịch sử cập nhật đúng một lần sau khi cả hai mở. Không hiển thị hướng dẫn phụ, nút Mở cả hai thẻ hoặc Đặt lại demo dưới CTA; thao tác click/tap vùng trống vẫn mở cả hai thẻ còn úp.
 - CSS 3D Motion V3 đã được nghiệm thu; không thay keyframe, easing, flip 1 s. GSAP vẫn giữ dependency nhưng không điều khiển flip V3. VGPU chưa tích hợp.
 - `public/assets/cards/hex-frame.svg` dùng chung cho cả mặt úp và mặt mở. Mặt úp dùng `logo-back-male.webp` cho thẻ nam và `logo-back-female.webp` cho thẻ nữ; cả hai là logo line-art vàng, nền trong suốt, không có khung nền. `hex-frame.svg` vẫn phủ phía trên logo. `logo-male.webp` và `logo-female.webp` tiếp tục là huy hiệu đại diện demo ở mặt mở, không phải ảnh người thật. Bản WebP trong repo 128×128 có alpha, phù hợp slot nhỏ; có thể thay file cùng tên bằng bản 512×512. Gán `avatarUrl` cho player và bỏ `avatarKind: 'emblem'` để hiển thị ảnh thật (object-fit cover). Không có ảnh/lỗi tải: giữ khung trống.
 - Các PNG trong `public/assets/textures/` là mẫu texture tham chiếu; CSS render vật liệu và foil động.

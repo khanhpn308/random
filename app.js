@@ -49,16 +49,13 @@ function render() {
   const empty=!available('male').length||!available('female').length;
   $('draw').disabled=busy||empty;
   $('draw').textContent=empty?'HOÀN TẤT GHÉP ĐÔI':busy?'CHỜ MỞ THẺ':'RÚT THẺ GHÉP ĐÔI';
-  $('reset').disabled=busy;
 }
 
 const reveal = createCardReveal({
   stage: $('duo-stage'), slots: [$('slot0'), $('slot1')],
   onProgress(states,pair) {
     $('result').textContent = states.map((s,i)=>s==='revealed'?pair[i?'female':'male'].name:'?').join(' + ');
-    $('both').disabled = !states.includes('hidden');
     $('status').textContent = states.every(s=>s==='revealed')?'GHÉP ĐÔI THÀNH CÔNG':states.includes('revealing')?'ĐANG MỞ THẺ':'CHỜ MỞ THẺ';
-    $('reveal-hint').textContent = states.every(s=>s==='revealed')?'':'Chạm từng thẻ hoặc vùng trống để mở các thẻ còn úp.';
   },
   onComplete(pair) {
     pairs.push(pair);
@@ -74,11 +71,9 @@ $('draw').addEventListener('click',async()=>{
     const pair=await drawPair();
     if(!pair){busy=false;render();return;}
     reveal.reset();
-    $('both').disabled=true;
     $('result').textContent='? + ?';
     $('status').textContent='ĐANG XÀO BÀI';
     $('draw').textContent='ĐANG RÚT THẺ...';
-    $('reveal-hint').textContent='Hai bộ thẻ đang được xào đồng thời.';
     await playShuffle({
       stage: $('duo-stage'), rosters: [$('roster-male'), $('roster-female')],
       slots: [$('slot0'), $('slot1')],
@@ -91,18 +86,8 @@ $('draw').addEventListener('click',async()=>{
     reveal.reset();busy=false;render();
     $('status').textContent='LỖI DEMO — THỬ LẠI';
     $('result').textContent='? + ?';
-    $('both').disabled=true;
     console.error(err);
   }
-});
-$('both').addEventListener('click',reveal.both);
-$('reset').addEventListener('click',()=>{
-  if(busy)return;
-  pairs=[];reveal.reset();
-  $('status').textContent='SẴN SÀNG GHÉP ĐÔI';
-  $('result').textContent='? + ?';
-  $('reveal-hint').textContent='Nhấn rút thẻ để bắt đầu.';
-  $('both').disabled=true;render();
 });
 const tabs=[...document.querySelectorAll('[data-tab]')];
 function selectTab(tab){
