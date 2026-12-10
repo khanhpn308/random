@@ -139,7 +139,7 @@ Một lần bấm nút RÚT THẺ GHÉP ĐÔI, một kết quả từ `drawPair(
    - Click/tap vào vùng trống bên ngoài hai thẻ trên màn hình ghép đôi: lật đồng thời cả hai thẻ nếu cả hai còn úp; nếu một thẻ đã mở thì chỉ lật thẻ còn lại.
    - Click/tap lại thẻ đã mở không làm gì; không lật ngược, không mở thẻ bên kia, không chọn lại kết quả.
 4. Sau khi cả hai thẻ đã lật xong, quét foil/ánh sáng, xác nhận ghép đôi, hiện hai tên rõ ràng.
-5. Chỉ một lần khi hoàn tất: gạch tên hai người khỏi pool khả dụng, thêm lịch sử, mở khóa cho lượt tiếp theo hoặc báo hết người.
+5. Chỉ một lần khi hoàn tất: loại hai người khỏi danh sách đang hiển thị (không xóa khỏi dữ liệu gốc), thêm lịch sử, cập nhật số lượng còn lại, mở khóa cho lượt tiếp theo hoặc báo hết người.
 
 ### Quy tắc tương tác
 
@@ -174,7 +174,7 @@ Một lần bấm nút RÚT THẺ GHÉP ĐÔI, một kết quả từ `drawPair(
 - [ ] A2: Đúng tên sự kiện, logo gốc riêng, chủ đề PUBG rõ ràng; typography và tương phản dễ đọc.
 - [ ] A3: Kiểm tra viewport 1920×1080, 1366×768, 768×1024, 390×844, 360×800, 320px chiều rộng; không tràn ngang/đè chữ, CTA dùng được, tab và roster hoạt động. Chụp màn hình desktop + mobile thực tế.
 - [ ] A4: Tắt background/overlay/VGPU vẫn dùng được UI; dữ liệu thay đổi độc lập với asset; tên dài và danh sách 50 người mỗi nhóm không phá layout.
-- [ ] A5: Một lần click CTA nhận đúng một cặp; hai thẻ úp xuất hiện đồng thời, không tự lật. Kiểm thử trên desktop và mobile: mở nam trước; mở nữ trước; click/tap vùng trống mở cả hai đồng thời; mở một thẻ rồi click/tap ngoài mở thẻ còn lại; click lại thẻ đã mở không tác động thẻ kia; click tab/control và vuốt cuộn không mở thẻ; thao tác nhanh không tạo trùng cặp hoặc finalize hai lần. Kết quả đúng dữ liệu đã nhận; chỉ sau khi cả hai thẻ mở xong mới cập nhật lịch sử, gạch tên và cho phép lượt mới. Thử reset, pool lẻ và hết người.
+- [ ] A5: Một lần click CTA nhận đúng một cặp; hai thẻ úp xuất hiện đồng thời, không tự lật. Kiểm thử trên desktop và mobile: mở nam trước; mở nữ trước; click/tap vùng trống mở cả hai đồng thời; mở một thẻ rồi click/tap ngoài mở thẻ còn lại; click lại thẻ đã mở không tác động thẻ kia; click tab/control và vuốt cuộn không mở thẻ; thao tác nhanh không tạo trùng cặp hoặc finalize hai lần. Kết quả đúng dữ liệu đã nhận; chỉ sau khi cả hai thẻ mở xong mới cập nhật lịch sử, loại hai người khỏi bảng đang hiển thị, cập nhật số lượng còn lại và cho phép lượt mới. Thử reset, pool lẻ và hết người.
 - [ ] A6: VGPU trên thiết bị hỗ trợ (nếu đã tích hợp); thử tắt WebGPU, mô phỏng lỗi renderer, reduced-motion; vẫn kết thúc lượt và hiện đúng kết quả. Báo rõ môi trường không kiểm thử được.
 - [ ] A7: `npm install` và `npm run build` thành công; kiểm tra preview `npm run preview` trên desktop/mobile; không có lỗi JS không xử lý hoặc asset 404. Build có thể đưa lên Vercel mà không cần Docker.
 

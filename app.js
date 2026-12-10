@@ -23,14 +23,20 @@ async function drawPair() {
 
 function render() {
   for (const gender of ['male','female']) {
-    const active = new Set(available(gender).map(p=>p.id));
-    $(gender+'-count').textContent = active.size+' / '+players[gender].length;
-    $(gender+'-list').replaceChildren(...players[gender].map(p=>{
+    const remaining = available(gender);
+    $(gender+'-count').textContent = remaining.length+' / '+players[gender].length;
+    const rows = remaining.map(p=>{
       const li=document.createElement('li');
       li.textContent=p.name;
-      if(!active.has(p.id)) li.classList.add('matched');
       return li;
-    }));
+    });
+    if (!remaining.length) {
+      const empty=document.createElement('li');
+      empty.className='roster-empty';
+      empty.textContent='KHÔNG CÒN NGƯỜI CHỜ GHÉP';
+      rows.push(empty);
+    }
+    $(gender+'-list').replaceChildren(...rows);
   }
   $('history').replaceChildren(...pairs.map((p,i)=>{
     const li=document.createElement('li');

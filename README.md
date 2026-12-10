@@ -24,7 +24,7 @@ L1 gồm 3 dù rơi độc lập, 4 cụm sương cục bộ nhanh hơn 25%, 6 c
 
 ## Phạm vi
 
-- Hai danh sách nam/nữ, dữ liệu demo, rút thẻ, kết quả và lịch sử, loại người đã ghép khỏi pool, reset demo.
+- Hai danh sách nam/nữ chỉ hiển thị người chưa ghép; sau khi cặp được xác nhận, hai tên được loại khỏi bảng, bộ đếm cập nhật và lịch sử vẫn lưu kết quả. Dữ liệu gốc được giữ nguyên; hỗ trợ reset demo.
 - Kết quả được quyết định trước animation. `drawPair()` trong `app.js` là mock cục bộ, sau này thay bằng API backend. Không dùng dữ liệu thật hoặc quy tắc riêng tư trong frontend công khai. Nếu triển khai ghép chỉ định, công bố thể lệ.
 - VGPU: [Holographic Card](https://vgpu.sh/examples/holographic-card) là reference cho lớp foil. Chưa tích hợp WebGPU; CSS foil là fallback chạy ngay. Giữ phần renderer độc lập với logic và GSAP.
 - Đặt logo gốc tại `public/assets/logo.webp` (hoặc sửa đường dẫn trong HTML). Không tự tạo logo thay thế.
