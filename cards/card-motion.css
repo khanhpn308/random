@@ -55,4 +55,6 @@
  .duo-stage .face{gap:5px}
  .duo-stage .gender{font-size:9px}.duo-stage .plus{font-size:19px}
 }
-@media(prefers-reduced-motion:reduce){.float,.shadow,.foil:before,.scan{animation:none!important}.rotor{transition:none!important}.flare,.spark,.ring,.pair{animation:none!important}}
+:root[data-motion="off"] :is(.float,.shadow,.scan),:root[data-motion="off"] .foil:before{animation:none!important}
+:root[data-motion="off"] .rotor{transition:none!important}
+:root[data-motion="off"] :is(.flare,.spark,.ring,.pair){animation:none!important}

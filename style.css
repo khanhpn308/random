@@ -29,3 +29,7 @@ body { position:relative; isolation:isolate; background:#111512; }
  .layout[data-mobile-tab="male"] [data-mobile-panel="male"],.layout[data-mobile-tab="female"] [data-mobile-panel="female"],.layout[data-mobile-tab="history"] [data-mobile-panel="history"]{display:block}
  .roster ul{max-height:260px}
 }
+
+.motion-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px}
+#motion-toggle{color:var(--gold)}
+#motion-status{font-size:.75rem;color:var(--muted);margin:0;text-align:center}

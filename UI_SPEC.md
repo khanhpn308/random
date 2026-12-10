@@ -120,7 +120,8 @@ public/assets/
 - L1: 3 dù độc lập (`drop1.webp`–`drop3.webp`), 4 cụm sương cục bộ dùng `fog-bluegray.webp` (chu kỳ 13,6 / 19,2 / 16 / 11,2 giây, hướng và pha khác nhau), 6 cụm cỏ dùng `grass1.webp`–`grass3.webp`. Không dùng sương/cỏ phủ toàn khung.
 - Giữ smoke V3.1: 19 cụm desktop, 13 cụm mobile, thời gian sống 7–8 giây. Texture `smoke-puff-1.webp`–`smoke-puff-3.webp`, bay lên, nở rộng, tan dần; điểm phát desktop x=92%, y=56,5%; mobile x=83,5%, y=63,5% trên ảnh V4.5; cắt khói phía dưới nguồn.
 - Hai lớp đá alpha theo mỗi viewport (`rock-desktop-left/right.webp`, `rock-mobile-left/right.webp`) trích trực tiếp từ L0, xếp trên cỏ để che gốc cỏ; cỏ phải kéo dài ra sau đá. Không thay đổi bố cục đã duyệt nếu chưa có yêu cầu mới.
-- Nếu thiếu background mới, dùng nền Airdrop cũ và ẩn toàn bộ sprite động để tránh chồng đối tượng. `?motion=off` dừng chuyển động; `?environment=off` tắt cả L0/L1.
+- Nếu thiếu background mới, dùng nền Airdrop cũ và ẩn toàn bộ sprite động để tránh chồng đối tượng. `?motion=off` dừng chuyển động môi trường và thẻ; `?motion=on` bật rõ ràng theo lựa chọn người dùng; `?environment=off` tắt cả L0/L1.
+- Trang chính có nút Bật/Tắt chuyển động dùng chung L1/L3, hiển thị lý do nếu hệ thống giảm chuyển động. Mặc định theo `prefers-reduced-motion`; người dùng có thể bật lại bằng nút hoặc `?motion=on`. Không thay đổi keyframes đã duyệt.
 - Chỉ tải background theo viewport và overlay cần thiết cho scene đang chọn. Dừng animation khi tab bị ẩn; tôn trọng `prefers-reduced-motion`. Khi thiếu asset, giữ fallback nền CSS và không khóa chức năng ghép đôi.
 
 - Khung panel, button, divider, tab, result banner ưu tiên CSS/SVG đơn giản. Icon SVG độc lập. Chỉ tạo thêm ảnh trang trí khi CSS không đủ; không bắt buộc sinh hàng chục asset.

@@ -1,11 +1,12 @@
 import { mountCards, setCardAvatar } from './card-view.js';
+import { motionEnabled } from '../motion.js';
 
 // Motion V3: preserve the approved CSS keyframes, 1 s flip, easing and particle geometry.
 // The caller owns pairing; this controller never draws or changes a result.
 export function createCardReveal({stage, slots, onProgress, onComplete}) {
   mountCards(slots);
   const cards=slots.map(slot=>slot.querySelector('.card'));
-  const genders=['male','female'], pref=matchMedia('(prefers-reduced-motion: reduce)');
+  const genders=['male','female'];
   let states=['hidden','hidden'], pair=null, epoch=0, pointer=null;
   const updateMotion=()=>stage.classList.toggle('motion-paused',document.hidden);
   document.addEventListener('visibilitychange',updateMotion);
@@ -50,13 +51,13 @@ export function createCardReveal({stage, slots, onProgress, onComplete}) {
         stage.dataset.phase='done'; stage.classList.add('confirmed');
         onProgress(states.slice(),pair); onComplete(pair);
       }else onProgress(states.slice(),pair);
-    },pref.matches?0:1000);
+    },motionEnabled()?1000:0);
   }
   const both=()=>{reveal(0);reveal(1)};
   cards.forEach((card,i)=>{
     card.addEventListener('click',e=>{e.stopPropagation();reveal(i)});
     card.addEventListener('pointermove',e=>{
-      if(e.pointerType!=='mouse'||!pair||states[i]!=='hidden'||pref.matches||document.hidden)return;
+      if(e.pointerType!=='mouse'||!pair||states[i]!=='hidden'||!motionEnabled()||document.hidden)return;
       const r=slots[i].getBoundingClientRect(), t=slots[i].querySelector('.tilt');
       t.style.setProperty('--rx',((.5-(e.clientY-r.top)/r.height)*18)+'deg');
       t.style.setProperty('--ry',(((e.clientX-r.left)/r.width-.5)*22)+'deg');

@@ -1,11 +1,11 @@
 // Airdrop V4.5 — approved environment. Pairing and cards are independent.
 import './airdrop-smoke.css';
+import { motionEnabled, onMotionChange } from './motion.js';
 
 export function mountAirdrop(root,{asset=(p)=>'./assets/'+p,mode:initialMode=null,forceMotion=false}={}) {
   const media=matchMedia('(max-width: 1023px)');
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const query=new URLSearchParams(location.search);
-  let requestedMode=initialMode,mode='',paused=query.get('motion')==='off',loadToken=0;
+  let requestedMode=initialMode,mode='',paused=false,loadToken=0;
   const frame=document.createElement('div');
   frame.className='environment__frame';
   root.querySelectorAll('picture,.environment__frame,[data-env-layer]').forEach(el=>el.remove());
@@ -84,13 +84,13 @@ const emitter=document.createElement('div'); emitter.className='environment__emi
     frame.querySelectorAll('.drop-track').forEach(el=>el.style.setProperty('--fall',(h*(m?.30:.33))+'px'));
   }
   function sync(){
-    root.classList.toggle('motion-paused',paused||document.hidden||(!forceMotion&&reduced.matches));
+    root.classList.toggle('motion-paused',paused||document.hidden||(!forceMotion&&!motionEnabled()));
     root.classList.toggle('environment-off',query.get('environment')==='off');
   }
   function load(){render(requestedMode||(media.matches?'mobile':'desktop'))}
   const ro=new ResizeObserver(fit);ro.observe(root);
-  media.addEventListener('change',load);reduced.addEventListener('change',sync);
+  media.addEventListener('change',load);const unsubscribeMotion=onMotionChange(sync);
   document.addEventListener('visibilitychange',sync);load();sync();
-  return {setMode(v){requestedMode=v;load()},setPaused(v){paused=!!v;sync()},get mode(){return mode},get paused(){return root.classList.contains('motion-paused')},dispose(){ro.disconnect();media.removeEventListener('change',load);reduced.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync);frame.remove()}};
+  return {setMode(v){requestedMode=v;load()},setPaused(v){paused=!!v;sync()},get mode(){return mode},get paused(){return root.classList.contains('motion-paused')},dispose(){ro.disconnect();media.removeEventListener('change',load);unsubscribeMotion();document.removeEventListener('visibilitychange',sync);frame.remove()}};
 }
 const root=document.getElementById('environment');if(root)mountAirdrop(root);
