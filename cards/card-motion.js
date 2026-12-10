@@ -1,8 +1,78 @@
-const $=id=>document.getElementById(id),lab=$('lab'),slots=[$('slot0'),$('slot1')];
-mountCards(slots);
-const cards=[$('card0'),$('card1')],pools=[['Minh','Hoàng','Khang','Huy'],['Linh','Trang','Ngọc','Hương']],pref=matchMedia('(prefers-reduced-motion: reduce)');let states,pair,epoch=0,round=0,paused=false,force=false,pointer=null;
-function reset(){epoch++;round++;states=['hidden','hidden'];pair=pools.map(a=>a[Math.floor(Math.random()*a.length)]);lab.classList.remove('confirmed');$('status').textContent='CHỜ MỞ THẺ';$('pair').textContent='? + ?';$('round').textContent='ROUND '+String(round).padStart(2,'0');$('both').disabled=false;slots.forEach((slot,i)=>{let rotor=cards[i].querySelector('.rotor');rotor.style.transition='none';cards[i].classList.remove('open');slot.classList.remove('revealing','revealed');slot.querySelector('.tilt').style.cssText='';$('name'+i).textContent='—';cards[i].querySelector('.front').setAttribute('aria-hidden','true');cards[i].querySelector('.back').setAttribute('aria-hidden','false');cards[i].setAttribute('aria-label','Mở thẻ '+(i?'nữ':'nam'));void rotor.offsetWidth;rotor.style.transition='';});}
-function reveal(i){if(states[i]!=='hidden')return;let token=epoch;states[i]='revealing';$('name'+i).textContent=pair[i];slots[i].classList.add('revealing');cards[i].classList.add('open');$('both').disabled=states.every(s=>s!=='hidden');$('status').textContent='ĐANG MỞ THẺ';let duration=pref.matches&&!force?0:1000;setTimeout(()=>{if(token!==epoch)return;states[i]='revealed';slots[i].classList.remove('revealing');slots[i].classList.add('revealed');cards[i].querySelector('.front').setAttribute('aria-hidden','false');cards[i].querySelector('.back').setAttribute('aria-hidden','true');cards[i].setAttribute('aria-label',(i?'Nữ: ':'Nam: ')+pair[i]+', đã mở');$('pair').textContent=states.map((s,j)=>s==='revealed'?pair[j]:'?').join(' + ');if(states.every(s=>s==='revealed')){lab.classList.add('confirmed');$('status').textContent='GHÉP ĐÔI THÀNH CÔNG';}else if(states.includes('hidden')){$('status').textContent='CHỜ MỞ THẺ CÒN LẠI';}},duration)}
-function both(){reveal(0);reveal(1)}cards.forEach((c,i)=>{c.addEventListener('click',e=>{e.stopPropagation();reveal(i)});c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||states[i]!=='hidden'||paused||(pref.matches&&!force))return;let r=slots[i].getBoundingClientRect(),t=slots[i].querySelector('.tilt');t.style.setProperty('--rx',((.5-(e.clientY-r.top)/r.height)*18)+'deg');t.style.setProperty('--ry',(((e.clientX-r.left)/r.width-.5)*22)+'deg')});c.addEventListener('pointerleave',()=>slots[i].querySelector('.tilt').style.cssText='')});
-$('both').onclick=both;$('reset').onclick=reset;lab.addEventListener('pointerdown',e=>{pointer=[e.clientX,e.clientY]});lab.addEventListener('pointercancel',()=>pointer=null);lab.addEventListener('click',e=>{if(e.target.closest('button'))return;if(pointer&&Math.hypot(e.clientX-pointer[0],e.clientY-pointer[1])<10)both();pointer=null});
-function updateMotion(){lab.classList.toggle('paused',paused);lab.classList.toggle('force-motion',force);$('motion').textContent=pref.matches&&!force?'BẬT CHUYỂN ĐỘNG':paused?'TIẾP TỤC IDLE':'TẠM DỪNG IDLE';$('note').textContent=pref.matches&&!force?'HỆ THỐNG ĐANG GIẢM CHUYỂN ĐỘNG — BẤM BẬT CHUYỂN ĐỘNG ĐỂ XEM DEMO':'CSS 3D / HOLOGRAPHIC FOIL / DEMO DATA'}$('motion').onclick=()=>{if(pref.matches&&!force){force=true;paused=false}else paused=!paused;updateMotion()};pref.addEventListener('change',updateMotion);updateMotion();reset();
+import { mountCards, setCardAvatar } from './card-view.js';
+
+// Motion V3: preserve the approved CSS keyframes, 1 s flip, easing and particle geometry.
+// The caller owns pairing; this controller never draws or changes a result.
+export function createCardReveal({stage, slots, onProgress, onComplete}) {
+  mountCards(slots);
+  const cards=slots.map(slot=>slot.querySelector('.card'));
+  const genders=['male','female'], pref=matchMedia('(prefers-reduced-motion: reduce)');
+  let states=['hidden','hidden'], pair=null, epoch=0, pointer=null;
+  const updateMotion=()=>stage.classList.toggle('motion-paused',document.hidden);
+  document.addEventListener('visibilitychange',updateMotion);
+  updateMotion();
+  function reset() {
+    epoch++; pair=null; pointer=null; states=['hidden','hidden'];
+    stage.dataset.phase='idle'; stage.classList.remove('confirmed');
+    cards.forEach((card,i)=>{
+      const rotor=card.querySelector('.rotor');
+      rotor.style.transition='none'; card.classList.remove('open');
+      slots[i].classList.remove('revealing','revealed');
+      slots[i].querySelector('.tilt').style.cssText='';
+      slots[i].querySelector('.name').textContent='—';
+      setCardAvatar(slots[i]);
+      card.querySelector('.front').setAttribute('aria-hidden','true');
+      card.querySelector('.back').setAttribute('aria-hidden','false');
+      card.setAttribute('aria-label','Mở thẻ '+(i?'nữ':'nam'));
+      card.disabled=true;
+      void rotor.offsetWidth; rotor.style.transition='';
+    });
+  }
+  function begin(result) {
+    reset(); pair=result; stage.dataset.phase='waiting';
+    cards.forEach(card=>card.disabled=false);
+    onProgress(states.slice(),pair);
+  }
+  function reveal(i) {
+    if (!pair || stage.dataset.phase!=='waiting' || states[i]!=='hidden') return;
+    const token=epoch, current=pair[genders[i]], card=cards[i], slot=slots[i];
+    states[i]='revealing';
+    slot.querySelector('.name').textContent=current.name;
+    setCardAvatar(slot,current.avatarUrl ?? null,{emblem:current.avatarKind==='emblem',alt:current.avatarKind==='emblem'?'Huy hiệu đại diện': ''});
+    slot.classList.add('revealing'); card.classList.add('open');
+    onProgress(states.slice(),pair);
+    setTimeout(()=>{
+      if(token!==epoch || states[i]!=='revealing') return;
+      states[i]='revealed'; slot.classList.remove('revealing'); slot.classList.add('revealed');
+      card.querySelector('.front').setAttribute('aria-hidden','false');
+      card.querySelector('.back').setAttribute('aria-hidden','true');
+      card.setAttribute('aria-label',(i?'Nữ: ':'Nam: ')+current.name+', đã mở');
+      if(states.every(s=>s==='revealed')){
+        stage.dataset.phase='done'; stage.classList.add('confirmed');
+        onProgress(states.slice(),pair); onComplete(pair);
+      }else onProgress(states.slice(),pair);
+    },pref.matches?0:1000);
+  }
+  const both=()=>{reveal(0);reveal(1)};
+  cards.forEach((card,i)=>{
+    card.addEventListener('click',e=>{e.stopPropagation();reveal(i)});
+    card.addEventListener('pointermove',e=>{
+      if(e.pointerType!=='mouse'||!pair||states[i]!=='hidden'||pref.matches||document.hidden)return;
+      const r=slots[i].getBoundingClientRect(), t=slots[i].querySelector('.tilt');
+      t.style.setProperty('--rx',((.5-(e.clientY-r.top)/r.height)*18)+'deg');
+      t.style.setProperty('--ry',(((e.clientX-r.left)/r.width-.5)*22)+'deg');
+    });
+    card.addEventListener('pointerleave',()=>slots[i].querySelector('.tilt').style.cssText='');
+  });
+  const control='button,a,input,select,textarea,label,summary,[role="button"],[role="tab"],.panel,.mobile-tabs,header,footer';
+  document.addEventListener('pointerdown',e=>{pointer=e.isPrimary&&e.button===0&&!e.target.closest(control)?[e.clientX,e.clientY,e.pointerId]:null;});
+  document.addEventListener('pointermove',e=>{if(pointer&&(e.pointerId!==pointer[2]||Math.hypot(e.clientX-pointer[0],e.clientY-pointer[1])>=10))pointer=null;});
+  document.addEventListener('pointercancel',()=>pointer=null);
+  document.addEventListener('scroll',()=>pointer=null,true);
+  document.addEventListener('click',e=>{
+    const start=pointer; pointer=null;
+    if(!start||e.target.closest(control)||Math.hypot(e.clientX-start[0],e.clientY-start[1])>=10)return;
+    both();
+  });
+  reset();
+  return {begin,reset,both};
+}

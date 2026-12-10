@@ -6,7 +6,7 @@
 
 - Một trang ghép đôi nam – nữ, dữ liệu giả lập, rút thẻ thay cho vòng quay.
 - Giữ skeleton hiện có: `index.html`, `style.css`, `app.js`, Vite, GSAP; thêm module nhỏ chỉ khi cần cho VGPU. Vanilla JS/HTML/CSS, không chuyển sang framework.
-- [VGPU Holographic Card](https://vgpu.sh/examples/holographic-card): ưu tiên kế thừa example chính thức cho hiệu ứng bề mặt thẻ; GSAP điều phối chuyển động. CSS foil phải hoạt động độc lập khi WebGPU không khả dụng hoặc lỗi. Không viết rendering engine riêng.
+- [VGPU Holographic Card](https://vgpu.sh/examples/holographic-card): ưu tiên kế thừa example chính thức cho hiệu ứng bề mặt thẻ; Motion V3 CSS đã duyệt điều phối chuyển động; GSAP vẫn là dependency cho hiệu ứng khác khi cần. CSS foil phải hoạt động độc lập khi WebGPU không khả dụng hoặc lỗi. Không viết rendering engine riêng.
 - Backend, Supabase, auth, đăng ký thật, đồng bộ realtime và deploy production nằm ngoài phạm vi UI lần này. Giữ adapter `drawPair()` để thay bằng API sau. Chỉ dữ liệu demo; không đưa dữ liệu người chơi thật, bí mật hoặc bảng chỉ định thật vào repo public.
 - Đích triển khai: static build `npm run build` → `dist/`, Vercel, không Docker.
 
@@ -68,7 +68,7 @@ Một DOM và một nguồn state; CSS Grid/Flex + media queries để đổi b�
 | L0 Background | Ảnh cảnh chiến trường desktop/mobile riêng biệt | CSS background hoặc picture, cover, điểm neo có chủ đích |
 | L1 Environment | Vignette, scrim tối, fog/khói/bụi/HUD nhẹ | CSS gradient, pseudo-element, asset trong suốt tùy chọn; pointer-events: none |
 | L2 UI structure | Header, roster, sân khấu, result, button, history, tab | HTML semantic + CSS Grid/Flex; panel, border, texture độc lập |
-| L3 Animated cards | Hai thẻ, shuffle/draw/flip, holographic foil, ánh sáng xác nhận | GSAP + CSS 3D + VGPU nếu hỗ trợ |
+| L3 Animated cards | Hai thẻ, shuffle/draw/flip, holographic foil, ánh sáng xác nhận | Motion V3 CSS 3D + VGPU nếu hỗ trợ |
 | L4 Data/content | Tên, đếm số lượng, trạng thái, kết quả, lịch sử | Text/DOM thật, JS state chung |
 
 - Đây là phân lớp logic, không bắt buộc 5 container phủ kín màn hình. CSS stacking context/z-index phải giữ chữ và nút phía trên nền, thẻ không che nút/tab, overlay không bắt sự kiện.
@@ -114,7 +114,7 @@ public/assets/
 ```
 
 - Bộ asset đã duyệt gồm ba concept Airdrop, Tactical Outpost và Final Zone; mỗi concept có background desktop 1920×1080 và mobile 1080×1920 độc lập, lưu WebP.
-- Overlay là WebP có alpha transparency, được đặt thành các phần tử L1 riêng; không ghép vào background. CSS keyframes điều khiển các vòng lặp môi trường (khói, sương, cỏ, dù, đèn rọi, bụi); GSAP tiếp tục điều khiển thẻ. Overlay neo theo tọa độ ảnh nền sau khi fit cover, không theo viewport. Không dùng video/GIF toàn cảnh.
+- Overlay là WebP có alpha transparency, được đặt thành các phần tử L1 riêng; không ghép vào background. CSS keyframes điều khiển các vòng lặp môi trường (khói, sương, cỏ, dù, đèn rọi, bụi); Motion V3 CSS đã duyệt điều khiển thẻ. Overlay neo theo tọa độ ảnh nền sau khi fit cover, không theo viewport. Không dùng video/GIF toàn cảnh.
 - Chủ sở hữu đã chốt concept A — Airdrop. Outpost và Final Zone chỉ giữ làm asset tham chiếu, không tiếp tục polish. Production chỉ sử dụng Airdrop.
 - **Thiết kế chính thức đã duyệt: Airdrop V4.5.** L0 dùng `airdrop-clean-desktop.webp` (1920×968) và `airdrop-clean-mobile.webp` (935×1920), không có dù/khói đỏ tĩnh; giữ nguyên tỉ lệ ảnh đã nghiệm thu thay vì ép về kích thước mục tiêu 16:9/9:16. Production fit cover không kéo méo; overlay neo theo cùng hệ tọa độ ảnh.
 - L1: 3 dù độc lập (`drop1.webp`–`drop3.webp`), 4 cụm sương cục bộ dùng `fog-bluegray.webp` (chu kỳ 13,6 / 19,2 / 16 / 11,2 giây, hướng và pha khác nhau), 6 cụm cỏ dùng `grass1.webp`–`grass3.webp`. Không dùng sương/cỏ phủ toàn khung.
@@ -131,7 +131,7 @@ public/assets/
 Một lần bấm nút RÚT THẺ GHÉP ĐÔI, một kết quả từ `drawPair()`. Hai thẻ nam và nữ xuất hiện đồng thời, đều úp mặt; việc lật thẻ do người dùng điều khiển, không tự động lật nam trước nữ.
 
 1. Kiểm tra pool nam/nữ, khóa CTA/reset, nhận và giữ nguyên cặp kết quả trước khi animation bắt đầu.
-2. Hai thẻ được rút ra và xuất hiện cùng lúc, cùng ở trạng thái úp mặt (face-down). Có thể xáo nhẹ bằng GSAP trước khi xuất hiện. Không để lộ tên qua giao diện, danh sách hay lịch sử ở bước này.
+2. Hai thẻ được rút ra và xuất hiện cùng lúc, cùng ở trạng thái úp mặt (face-down). Không thêm animation xáo/xuất hiện chưa được duyệt. Không để lộ tên qua giao diện, danh sách hay lịch sử ở bước này.
 3. Chờ tương tác của người dùng, không tự lật theo timer:
    - Click/tap vào thẻ nam: chỉ lật thẻ nam và hiện tên nam.
    - Click/tap vào thẻ nữ: chỉ lật thẻ nữ và hiện tên nữ.
@@ -149,6 +149,14 @@ Một lần bấm nút RÚT THẺ GHÉP ĐÔI, một kết quả từ `drawPair(
 - Animation không chọn lại kết quả; không phát sinh kết quả trong shader. Một lượt chỉ tạo một cặp, không lặp người. Dùng ID để so khớp, không dựa vào tên. Nếu pool lệch số lượng thì giữ người dư, dừng khi một pool hết.
 - Kiểm tra VGPU example chính thức, dùng fallback CSS khi thiếu WebGPU/khởi tạo lỗi/device lost. Không để lỗi đồ họa khóa lượt. Trên mobile giảm hiệu ứng hạt, blur, shader resolution nếu cần; không render loop ngoài màn hình khi không cần.
 - Ghép chỉ định sau này do backend kiểm tra bảng riêng và giữ chỗ nữ đã được chỉ định. Không thực hiện trong UI thật. Thể lệ khi vận hành phải công bố cơ chế ghép ngẫu nhiên kết hợp chỉ định.
+
+### 6.1 Motion V3 và Card Skin — quyết định đã duyệt
+
+- Motion V3 được chủ sở hữu nghiệm thu ngày 10/12/2026. Baseline: `public/reference/approved-v3-original.html`. Giữ nguyên floating 3,3 s (+5 đến −13 px; rotateY ±7°, rotateZ ±2°), lệch pha 1,65 s, foil 3,1 s, scan 3 s, flip 180° trong 1 s với `cubic-bezier(.22,.1,.18,1)`, 24 spark/thẻ, ring 1 s, foil xác nhận 1,2 s. Không thay đổi keyframe/easing nếu chưa được duyệt.
+- Motion V3 dùng CSS 3D/keyframes đã duyệt; GSAP vẫn là dependency hiện có cho animation khác khi cần, không chuyển lại flip sang GSAP làm đổi cảm giác. VGPU chưa tích hợp; CSS foil là renderer hoạt động độc lập. Hai thẻ xuất hiện cùng tick ở trạng thái úp khi nhận cặp; không thêm animation xuất hiện chưa duyệt.
+- `cards/card-view.js`: DOM, asset paths; `cards/card-motion.js`: controller reveal nhận kết quả từ app; `cards/card-textures.css`: surface; `cards/card-motion.css`: motion. `app.js` là nguồn state pairing duy nhất.
+- `public/assets/cards/hex-frame.svg` là asset duy nhất dùng cả crest và avatar; chỉ hai viền lục giác vàng, trong suốt, không vòng nét đứt/chevron. Frame nằm trên logo/ảnh; avatar clip theo biên dạng lục giác. Không tạo avatar silhouette giả. `avatarUrl` tùy chọn; thiếu ảnh hoặc lỗi tải giữ khung trống. Hai huy hiệu Battle Royale nam/nữ WebP là nội dung đại diện demo có thể thay bằng ảnh người thật, không phải ảnh người thật. Logo XN mặt úp và logo sự kiện riêng không đổi.
+- Giữ background, environment và các asset L0/L1 nguyên trạng.
 
 ## 7. Không được làm
 

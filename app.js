@@ -1,14 +1,15 @@
-import { gsap } from 'gsap';
+import { createCardReveal } from './cards/card-motion.js';
+import { CARD_ASSETS } from './cards/card-view.js';
 
 const $ = id => document.getElementById(id);
 
 
 const players = {
-  male: Array.from({length: 6}, (_, i) => ({id: 'm'+i, name: 'Nam '+String(i+1).padStart(2,'0')})),
-  female: Array.from({length: 6}, (_, i) => ({id: 'f'+i, name: 'Nữ '+String(i+1).padStart(2,'0')}))
+  male: Array.from({length: 6}, (_, i) => ({id: 'm'+i, name: 'Nam '+String(i+1).padStart(2,'0'), avatarUrl: CARD_ASSETS.emblem.male, avatarKind: 'emblem'})),
+  female: Array.from({length: 6}, (_, i) => ({id: 'f'+i, name: 'Nữ '+String(i+1).padStart(2,'0'), avatarUrl: CARD_ASSETS.emblem.female, avatarKind: 'emblem'}))
 };
 let pairs = [], busy = false;
-const cards = [$('male-card'), $('female-card')];
+
 const available = gender => players[gender].filter(p => !pairs.some(pair => pair[gender].id === p.id));
 const pick = pool => pool[Math.floor(Math.random()*pool.length)];
 
@@ -40,55 +41,54 @@ function render() {
   $('round').textContent='ROUND '+String(Math.min(pairs.length+1,Math.min(players.male.length,players.female.length))).padStart(2,'0');
   const empty=!available('male').length||!available('female').length;
   $('draw').disabled=busy||empty;
-  $('draw').textContent=empty?'HOÀN TẤT GHÉP ĐÔI':'RÚT THẺ GHÉP ĐÔI';
+  $('draw').textContent=empty?'HOÀN TẤT GHÉP ĐÔI':busy?'CHỜ MỞ THẺ':'RÚT THẺ GHÉP ĐÔI';
   $('reset').disabled=busy;
 }
 
-function reveal(pair) {
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  gsap.set(cards,{rotationY:0,x:0,y:0,scale:1});
-  $('male-name').textContent=pair.male.name;
-  $('female-name').textContent=pair.female.name;
-  if(reduced){gsap.set(cards,{rotationY:180});return Promise.resolve();}
-  return new Promise(resolve=>{
-    gsap.timeline({onComplete:resolve})
-      .to(cards,{y:-12,rotationZ:3,duration:.18,yoyo:true,repeat:3,stagger:.05})
-      .set(cards,{rotationZ:0,y:0})
-      .to(cards[0],{rotationY:180,duration:.75,ease:'power2.inOut'})
-      .call(()=>{$('status').textContent='ĐÃ RÚT THẺ NAM';$('result').textContent=pair.male.name+' + ?';})
-      .to(cards[0].querySelector('.foil'),{backgroundPosition:'100% 50%',duration:.65},'<.3')
-      .to(cards[1],{rotationY:180,duration:.75,ease:'power2.inOut'})
-      .to(cards[1].querySelector('.foil'),{backgroundPosition:'100% 50%',duration:.65},'<.3')
-      .to(cards,{scale:1.04,duration:.2,yoyo:true,repeat:1});
-  });
-}
+const reveal = createCardReveal({
+  stage: $('duo-stage'), slots: [$('slot0'), $('slot1')],
+  onProgress(states,pair) {
+    $('result').textContent = states.map((s,i)=>s==='revealed'?pair[i?'female':'male'].name:'?').join(' + ');
+    $('both').disabled = !states.includes('hidden');
+    $('status').textContent = states.every(s=>s==='revealed')?'GHÉP ĐÔI THÀNH CÔNG':states.includes('revealing')?'ĐANG MỞ THẺ':'CHỜ MỞ THẺ';
+    $('reveal-hint').textContent = states.every(s=>s==='revealed')?'Cặp đôi đã được xác nhận.':'Chạm từng thẻ hoặc vùng trống để mở các thẻ còn úp.';
+  },
+  onComplete(pair) {
+    pairs.push(pair);
+    busy=false;
+    render();
+  }
+});
 
 $('draw').addEventListener('click',async()=>{
-  if(busy)return;
+  if(busy || !available('male').length || !available('female').length)return;
   busy=true;render();
   try{
     const pair=await drawPair();
-    if(!pair)return;
-    $('status').textContent='ĐANG RÚT THẺ';
-    $('result').textContent='? + ?';
-    gsap.set(document.querySelectorAll('.foil'),{backgroundPosition:'0% 50%'});
-    await reveal(pair);
-    pairs.push(pair);
-    $('status').textContent='GHÉP ĐÔI THÀNH CÔNG';
-    $('result').textContent=pair.male.name+' + '+pair.female.name;
+    if(!pair){busy=false;render();return;}
+    reveal.begin(pair);
   }catch(err){
+    reveal.reset();busy=false;render();
     $('status').textContent='LỖI DEMO — THỬ LẠI';
+    $('result').textContent='? + ?';
+    $('both').disabled=true;
     console.error(err);
-  }finally{busy=false;render();}
+  }
 });
-
+$('both').addEventListener('click',reveal.both);
 $('reset').addEventListener('click',()=>{
   if(busy)return;
-  pairs=[];
-  gsap.set(cards,{rotationY:0,rotationZ:0,x:0,y:0,scale:1});
-  $('male-name').textContent=$('female-name').textContent='—';
+  pairs=[];reveal.reset();
   $('status').textContent='SẴN SÀNG GHÉP ĐÔI';
   $('result').textContent='? + ?';
-  render();
+  $('reveal-hint').textContent='Nhấn rút thẻ để bắt đầu.';
+  $('both').disabled=true;render();
 });
+const tabs=[...document.querySelectorAll('[data-tab]')];
+function selectTab(tab){
+  document.querySelector('.layout').dataset.mobileTab=tab;
+  tabs.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.tab===tab)));
+}
+tabs.forEach(button=>button.addEventListener('click',()=>selectTab(button.dataset.tab)));
+selectTab('male');
 render();

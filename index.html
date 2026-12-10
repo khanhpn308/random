@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#151816"><title>GHÉP ĐÔI XÓM NGHÈO</title><link rel="stylesheet" href="./style.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#151816"><title>GHÉP ĐÔI XÓM NGHÈO</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./cards/card-textures.css"><link rel="stylesheet" href="./cards/card-motion.css"></head>
 <body>
 <div class="environment" id="environment" data-scene="airdrop" aria-hidden="true">
   <div class="environment__scrim"></div>
@@ -12,20 +12,27 @@
   <span class="demo">UI DEMO</span>
 </header>
 <main class="layout">
-  <aside class="panel roster"><h2>BẢNG NAM <span id="male-count"></span></h2><ul id="male-list"></ul></aside>
-  <section class="stage" aria-label="Sân khấu ghép đôi">
+  <aside class="panel roster" id="roster-male" data-mobile-panel="male"><h2>BẢNG NAM <span id="male-count"></span></h2><ul id="male-list"></ul></aside>
+  <section class="stage duo-stage" id="duo-stage" data-phase="idle" aria-label="Sân khấu ghép đôi">
     <div class="stage-top"><span>DUO DEPLOYMENT</span><span id="round">ROUND 01</span></div>
     <div class="cards">
-      <div class="deck male"><p>01 // NAM</p><div class="card" id="male-card"><div class="face back"><span>XN</span><small>CLASSIFIED</small></div><div class="face front"><span class="foil"></span><span class="emblem">M</span><strong id="male-name">—</strong><small>MALE PLAYER</small></div></div></div>
-      <div class="connector" aria-hidden="true">+</div>
-      <div class="deck female"><p>02 // NỮ</p><div class="card" id="female-card"><div class="face back"><span>XN</span><small>CLASSIFIED</small></div><div class="face front"><span class="foil"></span><span class="emblem">F</span><strong id="female-name">—</strong><small>FEMALE PLAYER</small></div></div></div>
+      <div class="slot male" id="slot0"></div>
+      <div class="plus" aria-hidden="true">+</div>
+      <div class="slot female" id="slot1"></div>
     </div>
-    <div class="result" aria-live="polite"><small id="status">SẴN SÀNG GHÉP ĐÔI</small><strong id="result">? + ?</strong></div>
+    <div class="result" aria-live="polite"><small id="status">SẴN SÀNG GHÉP ĐÔI</small><strong id="result" class="pair">? + ?</strong></div>
     <button id="draw" class="primary">RÚT THẺ GHÉP ĐÔI</button>
+    <p id="reveal-hint" class="reveal-hint">Nhấn rút thẻ để bắt đầu.</p>
+    <button id="both" class="secondary" type="button" disabled>Mở cả hai thẻ</button>
     <button id="reset" class="secondary">Đặt lại demo</button>
   </section>
-  <aside class="panel roster"><h2>BẢNG NỮ <span id="female-count"></span></h2><ul id="female-list"></ul></aside>
-  <section class="panel history"><h2>LỊCH SỬ GHÉP ĐÔI <span id="pair-count">0 CẶP</span></h2><ol id="history"></ol></section>
+  <nav class="mobile-tabs" aria-label="Danh sách ghép đôi">
+    <button type="button" aria-pressed="true" aria-controls="roster-male" data-tab="male">Nam</button>
+    <button type="button" aria-pressed="false" aria-controls="roster-female" data-tab="female">Nữ</button>
+    <button type="button" aria-pressed="false" aria-controls="roster-history" data-tab="history">Lịch sử</button>
+  </nav>
+  <aside class="panel roster" id="roster-female" data-mobile-panel="female"><h2>BẢNG NỮ <span id="female-count"></span></h2><ul id="female-list"></ul></aside>
+  <section class="panel history" id="roster-history" data-mobile-panel="history"><h2>LỊCH SỬ GHÉP ĐÔI <span id="pair-count">0 CẶP</span></h2><ol id="history"></ol></section>
 </main>
 <footer>PROTOTYPE // DỮ LIỆU MẪU // KHÔNG PHẢI SỰ KIỆN TRỰC TIẾP</footer>
 <script type="module" src="./environment.js"></script>

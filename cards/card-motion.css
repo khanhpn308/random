@@ -1,15 +1,4 @@
-/* Approved V3 motion and lab layout. Keyframes, timings and easing preserved. */
-*{box-sizing:border-box}
-:root{color-scheme:dark;--gold:#edc078;--ink:#101612;--muted:#a9ad9c;font-family:Arial,sans-serif}
-body{margin:0;min-height:100dvh;background:#101512;color:#f2e8cf;display:grid;place-items:center}
-button{font:inherit;cursor:pointer}
-.lab{position:relative;isolation:isolate;overflow:hidden;width:min(100%,960px);min-height:640px;padding:24px clamp(14px,4vw,42px);background:radial-gradient(ellipse at 52% 47%,#88713c25,transparent 55%),radial-gradient(ellipse at 100% 65%,#803f2524,transparent 45%),linear-gradient(145deg,#252e25,#101612 70%);border:1px solid #66634c}
-.lab:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,transparent 0 49px,#c2c5a409 49px 50px),repeating-linear-gradient(90deg,transparent 0 49px,#c2c5a409 49px 50px);mask-image:radial-gradient(ellipse,black,transparent 82%);pointer-events:none}
-.hud{display:flex;justify-content:space-between;gap:8px;color:#bbaf88;font:11px monospace;letter-spacing:1.5px}
-.hud b{color:#eed098}
-h1{text-align:center;font-size:clamp(18px,4vw,30px);letter-spacing:.09em;margin:25px 0 5px}
-.subtitle{text-align:center;font:11px monospace;letter-spacing:.25em;color:#a9ae99}
-.stage{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(12px,6vw,62px);padding:30px 0 22px;min-height:350px;touch-action:pan-y}
+/* Approved V3 motion. Demo page layout removed; all keyframes, timings and easing preserved. */
 .slot{position:relative;width:clamp(105px,34vw,228px);min-width:0;perspective:850px}
 .label{text-align:center;letter-spacing:2px;font:12px monospace;color:#c9bb96;margin-bottom:18px}
 .float{position:relative;animation:float 3.3s ease-in-out infinite;transform-style:preserve-3d}
@@ -38,17 +27,7 @@ h1{text-align:center;font-size:clamp(18px,4vw,30px);letter-spacing:.09em;margin:
 .revealed .back .scan{animation:none}
 .confirmed .plus{color:#fff1b8;text-shadow:0 0 19px #ffd477}
 .confirmed .front .foil:before{animation:finish 1.2s ease-out both}
-.result{text-align:center;min-height:86px;padding:12px 0}
-.status{font:12px monospace;letter-spacing:1.7px;color:#c9b17a}
-.pair{font-weight:900;font-size:clamp(19px,4vw,29px);margin:9px 0 0;color:#f0d7a0;overflow-wrap:anywhere}
 .confirmed .pair{animation:confirm .75s ease-out both;text-shadow:0 0 17px #e7b97088}
-.hint{text-align:center;font-size:12px;line-height:1.6;color:#b0b3a0;margin:0 0 17px}
-.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.controls button{border:1px solid #9d8655;background:#242d23;color:#e4d6b7;font-weight:bold;font-size:12px;letter-spacing:.04em;padding:12px 17px;min-height:44px;border-radius:3px}
-.controls .primary{background:linear-gradient(135deg,#f3d7a0,#b38a46);color:#191d15;border-color:#f0c879}
-.controls button:disabled{opacity:.4;cursor:default}
-.motion-note{font:10px monospace;color:#909782;text-align:center;margin:14px 0 0}
-.paused .float,.paused .shadow,.paused .foil:before,.paused .scan{animation-play-state:paused!important}
 @keyframes float{0%,100%{transform:translateY(5px) rotateZ(-2deg) rotateX(3deg) rotateY(-7deg)}50%{transform:translateY(-13px) rotateZ(2deg) rotateX(-4deg) rotateY(7deg)}}
 @keyframes foil{0%,100%{transform:translateX(-38%)}50%{transform:translateX(38%)}}
 @keyframes scan{0%{top:11%;opacity:0}12%{opacity:.8}85%{opacity:.65}100%{top:89%;opacity:0}}
@@ -58,5 +37,22 @@ h1{text-align:center;font-size:clamp(18px,4vw,30px);letter-spacing:.09em;margin:
 @keyframes ring{0%,27%{opacity:0;transform:translate(-50%,-50%) scale(.25)}42%{opacity:.65}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
 @keyframes finish{0%{transform:translateX(-45%)}100%{transform:translateX(40%)}}
 @keyframes confirm{0%{opacity:0;transform:translateY(8px) scale(.9)}45%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:none}}
-@media(max-width:520px){.lab{padding:18px 12px;min-height:0;border:0}.stage{min-height:245px;gap:15px;padding:26px 0 24px}.slot{width:min(37vw,180px)}.label{font-size:10px;margin-bottom:13px}.kicker,.serial{font-size:7px;letter-spacing:.5px}.kicker{top:15px}.serial{bottom:15px}.corner{width:12px;height:12px}.tl,.tr{top:8px}.bl,.br{bottom:8px}.tl,.bl{left:8px}.tr,.br{right:8px}.face{gap:7px}.gender{font-size:9px}.hud{font-size:9px;letter-spacing:.5px}.plus{font-size:19px}.hint{font-size:11px}.status{font-size:10px}.controls button{font-size:11px;padding:10px 12px}h1{margin-top:19px}}
-@media(prefers-reduced-motion:reduce){.float,.shadow,.foil:before,.scan{animation:none!important}.rotor{transition:none!important}.flare,.spark,.ring,.pair{animation:none!important}.force-motion .float{animation:float 3.3s ease-in-out infinite!important}.force-motion .shadow{animation:shadow 3.3s ease-in-out infinite!important}.force-motion .foil:before{animation:foil 3.1s ease-in-out infinite!important}.force-motion .scan{animation:scan 3s linear infinite!important}.force-motion .rotor{transition:transform 1s cubic-bezier(.22,.1,.18,1)!important}.force-motion .revealing .float,.force-motion .revealed .float{animation:none!important}.force-motion .revealing .flare{animation:flash 1s ease-out both!important}.force-motion .revealing .ring{animation:ring 1s ease-out both!important}.force-motion .revealing .spark{animation:burst .95s ease-out .25s both!important}.force-motion.confirmed .pair{animation:confirm .75s ease-out both!important}.force-motion.confirmed .front .foil:before{animation:finish 1.2s ease-out both!important}.force-motion.paused .float,.force-motion.paused .shadow,.force-motion.paused .foil:before,.force-motion.paused .scan{animation-play-state:paused!important}}
+
+.duo-stage .cards{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,36px);padding:30px 0 28px;min-height:270px;touch-action:pan-y}
+.duo-stage .slot{width:min(42%,228px)}
+.duo-stage .card:disabled{opacity:1}
+.duo-stage[data-phase="idle"] .float,.duo-stage[data-phase="idle"] .shadow{visibility:hidden;animation:none}
+.duo-stage.motion-paused .float,.duo-stage.motion-paused .shadow,.duo-stage.motion-paused .foil:before,.duo-stage.motion-paused .scan{animation-play-state:paused!important}
+@media(max-width:520px){
+ .duo-stage .cards{min-height:230px;gap:12px;padding:26px 0 24px}
+ .duo-stage .slot{width:min(42%,180px)}
+ .duo-stage .label{font-size:10px;margin-bottom:13px}
+ .duo-stage .kicker,.duo-stage .serial{font-size:7px;letter-spacing:.5px}
+ .duo-stage .kicker{top:12px}.duo-stage .serial{bottom:12px}
+ .duo-stage .corner{width:12px;height:12px}
+ .duo-stage .tl,.duo-stage .tr{top:8px}.duo-stage .bl,.duo-stage .br{bottom:8px}
+ .duo-stage .tl,.duo-stage .bl{left:8px}.duo-stage .tr,.duo-stage .br{right:8px}
+ .duo-stage .face{gap:5px}
+ .duo-stage .gender{font-size:9px}.duo-stage .plus{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){.float,.shadow,.foil:before,.scan{animation:none!important}.rotor{transition:none!important}.flare,.spark,.ring,.pair{animation:none!important}}
