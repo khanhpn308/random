@@ -31,5 +31,18 @@
 .avatar-slot{position:relative;aspect-ratio:100/108;flex-shrink:0}
 .avatar-slot .avatar-image,.avatar-slot .avatar-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .avatar-slot .avatar-image{z-index:1;object-fit:cover;clip-path:polygon(50% 2.78%,93% 23.15%,93% 60.19%,50% 95.37%,7% 60.19%,7% 23.15%);}
-.avatar-slot .avatar-image.is-emblem{object-fit:contain;padding:5%}
 .avatar-slot .avatar-frame{z-index:2;object-fit:contain}
+
+/* Gold emblems fit inside the INNER hex outline. The crest/avatar frames retain
+   their full size; the optical center is above 50% because the shield tapers down.
+   Shared with Riffle V4 clones. Real participant photos keep their original clip. */
+.crest .crest-logo,
+.avatar-slot .avatar-image.is-emblem{
+  inset:auto;
+  left:50%;top:43.5%;
+  width:54%;height:50%;
+  transform:translate(-50%,-50%);
+  object-fit:contain;
+  padding:0;
+  clip-path:none;
+}
