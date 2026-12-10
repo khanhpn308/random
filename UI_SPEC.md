@@ -132,7 +132,7 @@ public/assets/
 Một lần bấm nút RÚT THẺ GHÉP ĐÔI, một kết quả từ `drawPair()`. Hai thẻ nam và nữ xuất hiện đồng thời, đều úp mặt; việc lật thẻ do người dùng điều khiển, không tự động lật nam trước nữ.
 
 1. Kiểm tra pool nam/nữ, khóa CTA/reset, nhận và giữ nguyên cặp kết quả trước khi animation bắt đầu.
-2. Hai thẻ được rút ra và xuất hiện cùng lúc, cùng ở trạng thái úp mặt (face-down). Không thêm animation xáo/xuất hiện chưa được duyệt. Không để lộ tên qua giao diện, danh sách hay lịch sử ở bước này.
+2. Xào hai bộ thẻ đồng thời theo Riffle V4 đã duyệt (mục 6.2), sau đó rút hai thẻ vào trung tâm cùng lúc, ở trạng thái úp mặt (face-down). Không để lộ tên qua giao diện, danh sách hay lịch sử ở bước này.
 3. Chờ tương tác của người dùng, không tự lật theo timer:
    - Click/tap vào thẻ nam: chỉ lật thẻ nam và hiện tên nam.
    - Click/tap vào thẻ nữ: chỉ lật thẻ nữ và hiện tên nữ.
@@ -154,11 +154,19 @@ Một lần bấm nút RÚT THẺ GHÉP ĐÔI, một kết quả từ `drawPair(
 ### 6.1 Motion V3 và Card Skin — quyết định đã duyệt
 
 - Motion V3 được chủ sở hữu nghiệm thu ngày 10/12/2026. Baseline: `public/reference/approved-v3-original.html`. Giữ nguyên floating 3,3 s (+5 đến −13 px; rotateY ±7°, rotateZ ±2°), lệch pha 1,65 s, foil 3,1 s, scan 3 s, flip 180° trong 1 s với `cubic-bezier(.22,.1,.18,1)`, 24 spark/thẻ, ring 1 s, foil xác nhận 1,2 s. Không thay đổi keyframe/easing nếu chưa được duyệt.
-- Motion V3 dùng CSS 3D/keyframes đã duyệt; GSAP vẫn là dependency hiện có cho animation khác khi cần, không chuyển lại flip sang GSAP làm đổi cảm giác. VGPU chưa tích hợp; CSS foil là renderer hoạt động độc lập. Hai thẻ xuất hiện cùng tick ở trạng thái úp khi nhận cặp; không thêm animation xuất hiện chưa duyệt.
+- Motion V3 dùng CSS 3D/keyframes đã duyệt; GSAP vẫn là dependency hiện có cho animation khác khi cần, không chuyển lại flip sang GSAP làm đổi cảm giác. VGPU chưa tích hợp; CSS foil là renderer hoạt động độc lập. Hai thẻ chuyển sang trạng thái chờ mở cùng tick sau Riffle V4; giữ nguyên toàn bộ Motion V3 từ thời điểm này.
 - `cards/card-view.js`: DOM, asset paths; `cards/card-motion.js`: controller reveal nhận kết quả từ app; `cards/card-textures.css`: surface; `cards/card-motion.css`: motion. `app.js` là nguồn state pairing duy nhất.
 - `public/assets/cards/hex-frame.svg` dùng chung cho crest mặt úp và avatar mặt mở; chỉ hai viền lục giác vàng, trong suốt, không vòng nét đứt/chevron. Frame nằm trên logo/ảnh; avatar clip theo biên dạng lục giác. Không tạo avatar silhouette giả. Mặt úp dùng `logo-back-male.webp` và `logo-back-female.webp`: hai logo line-art vàng riêng, nền trong suốt, không có khung nền; thẻ nam dùng logo nam, thẻ nữ dùng logo nữ. Mặt mở vẫn dùng `logo-male.webp` và `logo-female.webp` làm huy hiệu đại diện demo có thể thay bằng ảnh người thật. `avatarUrl` tùy chọn; thiếu ảnh hoặc lỗi tải giữ khung trống.
 - Card Skin: tăng crest mặt úp lên 82% chiều rộng thẻ (tối đa 188px), avatar/hex frame mặt mở lên 78% (tối đa 178px). Huy hiệu demo dùng padding 5%. Bỏ nhãn NAM/NỮ riêng trên và trong thẻ, bỏ serial M/F-001 // XN và DUO // 01/02; giữ tên người chơi, TACTICAL DIVISION, CLASSIFIED, IDENTITY VERIFIED và nhãn bảng/tab. Giữ aria-label phân biệt hai thẻ.
 - Giữ background, environment và các asset L0/L1 nguyên trạng.
+
+### 6.2 Dual Deck Riffle Shuffle V4 — đã duyệt ngày 10/12/2026
+
+- Hai bộ bài bắt đầu thành chồng, chia thành hai packet, lần lượt thả từng lá đan xen theo cascade, thu thành chồng mới; lặp hai lần. Không dùng lưới đổi ô hoặc nhấp nháy. Tối đa 6 thẻ mô phỏng mỗi pool, giảm theo số người còn lại; một người thì bỏ qua riffle và vẫn rút thẻ.
+- Desktop: lớp trình diễn tạm phủ danh sách nam/nữ dưới tiêu đề từng panel. Mobile: hai bộ đồng thời trong vùng hai thẻ sân khấu, không phụ thuộc tab. Tái sử dụng mặt úp và logo nam/nữ hiện hành; không tạo asset mới.
+- Chọn một lá mô phỏng từ mỗi chồng, tách nhẹ khỏi chồng rồi bay đồng thời vào đúng slot. Card Deployment kéo dài 850 ms thay vì 650 ms của preview; giữ nhịp xào V4 (380 ms tách packet, 92 ms stagger, 300 ms thả lá, 210 ms gom). Dùng Web Animations API như preview đã duyệt; không đổi GSAP dependency.
+- `cards/card-shuffle.js` và `cards/card-shuffle.css` là lớp animation độc lập; không nhận danh tính người chơi, không chọn lại kết quả. Khóa draw/reset/mở thẻ trong lúc xào; chỉ mở reveal khi cả hai thẻ tới đích. Roster và lịch sử cập nhật sau khi mở cả hai như trước.
+- Motion off, renderer lỗi, đổi viewport hoặc tab ẩn giữa lượt: bỏ qua hoặc dừng animation trang trí, dọn overlay rồi chuyển sang hai thẻ úp của cặp đã nhận; không mất lượt. Không đổi L0/L1 hoặc Card Motion V3.
 
 ## 7. Không được làm
 
@@ -175,7 +183,7 @@ Một lần bấm nút RÚT THẺ GHÉP ĐÔI, một kết quả từ `drawPair(
 - [ ] A2: Đúng tên sự kiện, logo gốc riêng, chủ đề PUBG rõ ràng; typography và tương phản dễ đọc.
 - [ ] A3: Kiểm tra viewport 1920×1080, 1366×768, 768×1024, 390×844, 360×800, 320px chiều rộng; không tràn ngang/đè chữ, CTA dùng được, tab và roster hoạt động. Chụp màn hình desktop + mobile thực tế.
 - [ ] A4: Tắt background/overlay/VGPU vẫn dùng được UI; dữ liệu thay đổi độc lập với asset; tên dài và danh sách 50 người mỗi nhóm không phá layout.
-- [ ] A5: Một lần click CTA nhận đúng một cặp; hai thẻ úp xuất hiện đồng thời, không tự lật. Kiểm thử trên desktop và mobile: mở nam trước; mở nữ trước; click/tap vùng trống mở cả hai đồng thời; mở một thẻ rồi click/tap ngoài mở thẻ còn lại; click lại thẻ đã mở không tác động thẻ kia; click tab/control và vuốt cuộn không mở thẻ; thao tác nhanh không tạo trùng cặp hoặc finalize hai lần. Kết quả đúng dữ liệu đã nhận; chỉ sau khi cả hai thẻ mở xong mới cập nhật lịch sử, loại hai người khỏi bảng đang hiển thị, cập nhật số lượng còn lại và cho phép lượt mới. Thử reset, pool lẻ và hết người.
+- [ ] A5: Một lần click CTA nhận đúng một cặp; Riffle V4 xào hai bộ đồng thời, bay vào đúng slot, không lộ tên/đổi roster khi xào; hai thẻ úp xuất hiện đồng thời, không tự lật. Kiểm tra pool còn một người, motion off và gián đoạn khi resize/tab ẩn. Kiểm thử trên desktop và mobile: mở nam trước; mở nữ trước; click/tap vùng trống mở cả hai đồng thời; mở một thẻ rồi click/tap ngoài mở thẻ còn lại; click lại thẻ đã mở không tác động thẻ kia; click tab/control và vuốt cuộn không mở thẻ; thao tác nhanh không tạo trùng cặp hoặc finalize hai lần. Kết quả đúng dữ liệu đã nhận; chỉ sau khi cả hai thẻ mở xong mới cập nhật lịch sử, loại hai người khỏi bảng đang hiển thị, cập nhật số lượng còn lại và cho phép lượt mới. Thử reset, pool lẻ và hết người.
 - [ ] A6: VGPU trên thiết bị hỗ trợ (nếu đã tích hợp); thử tắt WebGPU, mô phỏng lỗi renderer, reduced-motion; vẫn kết thúc lượt và hiện đúng kết quả. Báo rõ môi trường không kiểm thử được.
 - [ ] A7: `npm install` và `npm run build` thành công; kiểm tra preview `npm run preview` trên desktop/mobile; không có lỗi JS không xử lý hoặc asset 404. Build có thể đưa lên Vercel mà không cần Docker.
 

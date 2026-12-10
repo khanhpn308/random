@@ -1,5 +1,6 @@
 import { createCardReveal } from './cards/card-motion.js';
 import { CARD_ASSETS } from './cards/card-view.js';
+import { playShuffle } from './cards/card-shuffle.js';
 
 const $ = id => document.getElementById(id);
 
@@ -72,6 +73,19 @@ $('draw').addEventListener('click',async()=>{
   try{
     const pair=await drawPair();
     if(!pair){busy=false;render();return;}
+    reveal.reset();
+    $('both').disabled=true;
+    $('result').textContent='? + ?';
+    $('status').textContent='ĐANG XÀO BÀI';
+    $('draw').textContent='ĐANG RÚT THẺ...';
+    $('reveal-hint').textContent='Hai bộ thẻ đang được xào đồng thời.';
+    await playShuffle({
+      stage: $('duo-stage'), rosters: [$('roster-male'), $('roster-female')],
+      slots: [$('slot0'), $('slot1')],
+      counts: [available('male').length,available('female').length],
+      onPhase: label => { $('status').textContent=label; }
+    });
+    $('draw').textContent='CHỜ MỞ THẺ';
     reveal.begin(pair);
   }catch(err){
     reveal.reset();busy=false;render();
