@@ -33,16 +33,24 @@
 .avatar-slot .avatar-image{z-index:1;object-fit:cover;clip-path:polygon(50% 2.78%,93% 23.15%,93% 60.19%,50% 95.37%,7% 60.19%,7% 23.15%);}
 .avatar-slot .avatar-frame{z-index:2;object-fit:contain}
 
-/* Gold emblems fit inside the INNER hex outline. The crest/avatar frames retain
-   their full size; the optical center is above 50% because the shield tapers down.
-   Shared with Riffle V4 clones. Real participant photos keep their original clip. */
+/* Back line-art and revealed emblems have independent sizes.
+   Keep both hex frames and real participant photo clipping unchanged. */
 .crest .crest-logo,
 .avatar-slot .avatar-image.is-emblem{
   inset:auto;
-  left:50%;top:43.5%;
-  width:54%;height:50%;
+  left:50%;
   transform:translate(-50%,-50%);
   object-fit:contain;
   padding:0;
   clip-path:none;
+}
+/* Face-down: slightly larger line-art; also inherited by Riffle V4 clones. */
+.crest .crest-logo{
+  top:43.5%;
+  width:60%;height:56%;
+}
+/* Face-up: larger detailed emblem, centered within the inner gold outline. */
+.avatar-slot .avatar-image.is-emblem{
+  top:46%;
+  width:70%;height:65%;
 }
