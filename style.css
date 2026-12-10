@@ -30,9 +30,6 @@ body { position:relative; isolation:isolate; background:#111512; }
  .roster ul{max-height:260px}
 }
 
-.motion-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px}
-#motion-toggle{color:var(--gold)}
-#motion-status{font-size:.75rem;color:var(--muted);margin:0;text-align:center}
 
 .roster li.roster-empty{border:0;background:transparent;color:var(--muted);font-size:.72rem;letter-spacing:.06em;text-align:center;padding:16px 8px}
 .roster li.roster-empty::before{display:none}

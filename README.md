@@ -17,9 +17,9 @@ Asset production đã nằm trong `public/assets/backgrounds/` và `public/asset
 
 L1 gồm 3 dù rơi độc lập, 4 cụm sương cục bộ nhanh hơn 25%, 6 cụm cỏ đung đưa, khói đỏ rising-puff V3.1 và 2 occluder đá phía trước cỏ cho từng viewport. `environment.js` và `airdrop-smoke.css` điều khiển scene, độc lập với `app.js` và logic thẻ.
 
-- `?motion=off`: dừng animation môi trường và thẻ; `?motion=on`: bật đầy đủ cả hai, kể cả khi hệ thống giảm chuyển động. Nút Bật/Tắt chuyển động trên trang chính cập nhật cùng trạng thái và URL. Không có tham số: theo cài đặt hệ thống. Tab ẩn vẫn tạm dừng idle.
+- Mặc định animation ON cho cả môi trường và thẻ, không có nút Bật/Tắt trên trang chính. `?motion=on` bật đầy đủ; `?motion=off` tắt; `?motion=auto` theo cài đặt hệ thống. Tab ẩn vẫn tạm dừng idle.
 - `?environment=off`: tắt toàn bộ L0/L1.
-- Tôn trọng reduced-motion và tab ẩn. Nếu thiếu nền mới, dùng nền cũ không có overlay động.
+- Chế độ `?motion=auto` tôn trọng reduced-motion; tab ẩn tạm dừng idle. Nếu thiếu nền mới, dùng nền cũ không có overlay động.
 - Giữ GSAP là dependency hiện có; chuyển động thẻ dùng Motion V3 CSS đã duyệt, không thêm dependency.
 
 ## Phạm vi
@@ -30,6 +30,8 @@ L1 gồm 3 dù rơi độc lập, 4 cụm sương cục bộ nhanh hơn 25%, 6 c
 - Đặt logo gốc tại `public/assets/logo.webp` (hoặc sửa đường dẫn trong HTML). Không tự tạo logo thay thế.
 
 ## Card Motion V3
+
+- Card Skin: crest 82% (max 188px), avatar frame 78% (max 178px); bỏ nhãn giới tính riêng và mã serial trên thẻ, giữ tên người chơi. Không thay đổi asset gốc.
 
 - Trang chính `index.html` dùng `app.js` + các module trong `cards/`. Click RÚT THẺ GHÉP ĐÔI, hai thẻ úp xuất hiện đồng thời; click từng thẻ hoặc vùng trống để mở các thẻ còn úp. Lịch sử cập nhật đúng một lần sau khi cả hai mở.
 - CSS 3D Motion V3 đã được nghiệm thu; không thay keyframe, easing, flip 1 s. GSAP vẫn giữ dependency nhưng không điều khiển flip V3. VGPU chưa tích hợp.
