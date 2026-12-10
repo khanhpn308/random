@@ -31,7 +31,7 @@ L1 gồm 3 dù rơi độc lập, 4 cụm sương cục bộ nhanh hơn 25%, 6 c
 
 ## Card Motion V3
 
-- Card Skin: crest 82% (max 188px), avatar frame 78% (max 178px); logo/huy hiệu dùng chung vùng 54% × 50% của slot, tâm (50%, 43,5%), contain, nằm trong viền nhỏ; khung và clip ảnh thật không đổi; bỏ nhãn giới tính riêng và mã serial trên thẻ, giữ tên người chơi. Không thay đổi asset gốc.
+- Card Skin: crest 82% (max 188px), avatar frame 78% (max 178px); logo mặt úp 60% × 56% của slot, tâm (50%, 43,5%); huy hiệu mặt mở 70% × 65%, tâm (50%, 46%); cả hai dùng contain, nằm trong viền nhỏ; khung và clip ảnh thật không đổi; bỏ nhãn giới tính riêng và mã serial trên thẻ, giữ tên người chơi. Không thay đổi asset gốc.
 
 - Trang chính `index.html` dùng `app.js` + các module trong `cards/`. Click RÚT THẺ GHÉP ĐÔI, hai bộ xào theo Riffle V4 rồi hai thẻ úp xuất hiện đồng thời; click từng thẻ hoặc vùng trống để mở các thẻ còn úp. Lịch sử cập nhật đúng một lần sau khi cả hai mở.
 - CSS 3D Motion V3 đã được nghiệm thu; không thay keyframe, easing, flip 1 s. GSAP vẫn giữ dependency nhưng không điều khiển flip V3. VGPU chưa tích hợp.
