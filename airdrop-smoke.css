@@ -1,0 +1,15 @@
+/* Airdrop: independent billboard puffs emitted from the crate. */
+.environment__emitter{position:absolute;left:91.5%;top:44.8%;width:17%;aspect-ratio:1;pointer-events:none;z-index:1;--rise:500px;--life:7s;--wind:40px}
+[data-mode=mobile] .environment__emitter{left:85%;top:60.6%;width:39%;--life:8s;--wind:18px}
+.environment__puff{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;opacity:0;transform-origin:center;animation:airdrop-rise var(--life) linear infinite;animation-delay:var(--delay);pointer-events:none;user-select:none}
+@keyframes airdrop-rise{
+ 0%{transform:translate(-50%,-40%) scale(.12) rotate(var(--turn));opacity:0}
+ 5%{opacity:.74}
+ 18%{transform:translate(calc(-50% + var(--drift)*.14),calc(-50% - var(--rise)*.14)) scale(.38) rotate(calc(var(--turn) + 4deg));opacity:.82}
+ 44%{transform:translate(calc(-50% + var(--drift)*.43),calc(-50% - var(--rise)*.43)) scale(.78) rotate(calc(var(--turn) + 11deg));opacity:.72}
+ 76%{transform:translate(calc(-50% + var(--drift)*.76),calc(-50% - var(--rise)*.76)) scale(1.23) rotate(calc(var(--turn) + 20deg));opacity:.38}
+ 100%{transform:translate(calc(-50% + var(--drift)),calc(-50% - var(--rise))) scale(1.62) rotate(calc(var(--turn) + 28deg));opacity:0}
+}
+.environment:not(.is-loaded) .environment__emitter,.environment:not(.clean-airdrop) .environment__emitter{visibility:hidden}
+.environment.motion-paused .environment__puff{animation-play-state:paused}
+.environment.reduced-motion .environment__puff{animation-play-state:paused}

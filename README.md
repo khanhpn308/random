@@ -19,13 +19,17 @@ npm run dev
 - 6 transparent overlay WebP: red smoke, golden grass, ground fog, amber searchlight, khaki dust và supply drops.
 - Overlay giữ alpha transparency; mỗi concept chỉ tải những overlay cần thiết.
 
-## Preview ba concept
+## Airdrop — Smoke V3
 
-- `/?scene=airdrop` — khói thính, cỏ, sương và dù tiếp tế.
-- `/?scene=outpost` — đèn rọi chuyển động và sương mặt đất.
-- `/?scene=final-zone` — bụi bay, cỏ và sương chiến trường.
+Concept Airdrop đã được chọn. Hai concept còn lại lưu làm tham chiếu. L1 phát các cụm khói độc lập từ miệng thùng, bay lên, nở rộng và tan dần. Không lắc cả cột khói.
 
-Mặc định là Airdrop. Background tự chọn ảnh desktop/mobile theo viewport. CSS animation môi trường tạm dừng khi tab trình duyệt bị ẩn; `prefers-reduced-motion` giữ overlay ở trạng thái tĩnh. Thêm `&motion=off` để tạm dừng lớp môi trường. GSAP vẫn điều khiển animation thẻ.
+Cần bổ sung 5 file WebP của gói V3 (chưa có trong repo tại thời điểm commit source):
+
+- `public/assets/backgrounds/airdrop-clean-desktop.webp`
+- `public/assets/backgrounds/airdrop-clean-mobile.webp`
+- `public/assets/overlays/smoke-puff-1.webp`, `smoke-puff-2.webp`, `smoke-puff-3.webp`
+
+Nếu thiếu nền sạch, frontend dùng background Airdrop cũ và không bật emitter mới để tránh chồng khói. `?motion=off` tạm dừng môi trường. Tôn trọng reduced-motion và tab ẩn trong production. GSAP vẫn điều khiển animation thẻ.
 
 ## Phạm vi
 
@@ -41,4 +45,4 @@ npm run build
 npm run preview
 ```
 
-Kiểm tra ba query scene trên desktop và mobile; kiểm tra fallback khi thiếu asset và `prefers-reduced-motion`.
+Kiểm tra Airdrop trên desktop/mobile, fallback khi thiếu asset và `prefers-reduced-motion`.
