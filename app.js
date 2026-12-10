@@ -1,13 +1,12 @@
 import { createCardReveal } from './cards/card-motion.js';
-import { CARD_ASSETS } from './cards/card-view.js';
 import { playShuffle } from './cards/card-shuffle.js';
 
 const $ = id => document.getElementById(id);
 
 
 const players = {
-  male: Array.from({length: 6}, (_, i) => ({id: 'm'+i, name: 'Nam '+String(i+1).padStart(2,'0'), avatarUrl: CARD_ASSETS.emblem.male, avatarKind: 'emblem'})),
-  female: Array.from({length: 6}, (_, i) => ({id: 'f'+i, name: 'Nữ '+String(i+1).padStart(2,'0'), avatarUrl: CARD_ASSETS.emblem.female, avatarKind: 'emblem'}))
+  male: Array.from({length: 6}, (_, i) => ({id: 'm'+i, name: 'Nam '+String(i+1).padStart(2,'0')})),
+  female: Array.from({length: 6}, (_, i) => ({id: 'f'+i, name: 'Nữ '+String(i+1).padStart(2,'0')}))
 };
 let pairs = [], busy = false;
 
@@ -19,7 +18,12 @@ const pick = pool => pool[Math.floor(Math.random()*pool.length)];
 async function drawPair() {
   const male = available('male'), female = available('female');
   if (!male.length || !female.length) return null;
-  return {male: pick(male), female: pick(female)};
+  // One emblem index per completed round, independent of the randomly picked players.
+  const logoIndex = (pairs.length % 20) + 1;
+  return {
+    male: {...pick(male), avatarUrl: `assets/cards/male/${logoIndex}.webp`, avatarKind: 'emblem'},
+    female: {...pick(female), avatarUrl: `assets/cards/female/${logoIndex}.webp`, avatarKind: 'emblem'}
+  };
 }
 
 function render() {
