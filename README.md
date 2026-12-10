@@ -53,3 +53,14 @@ npm run preview
 ```
 
 Kiểm tra Airdrop trên desktop/mobile, fallback khi thiếu asset và `prefers-reduced-motion`.
+
+## Backend — Supabase Edge API
+
+Edge Function `pairing` kết nối 9 RPC server-only theo [BACKEND_SPEC.md](BACKEND_SPEC.md), chưa tích hợp vào UI demo. Base URL: `https://dhwafqqpryldacfzjehr.supabase.co/functions/v1/pairing`.
+
+- Viewer: GET /time (đồng hồ server), đọc public.live_state qua Data API. Các route quản trị/điều khiển yêu cầu access JWT của người dùng trong Authorization Bearer và publishable key trong apikey. Auth server xác minh JWT; RPC kiểm tra Host theo events.admin_user_id.
+- POST /admin/participants/import nhận object có trường rows (mảng id, display_name, gender), tối đa 500 dòng và 256 KiB body. POST /admin/rules nhận id, male_id, female_id, enabled. PATCH /admin/rules/:id nhận đầy đủ male_id, female_id, enabled để không phát sinh thao tác read/merge ngoài transaction. PATCH participant chỉ nhận các trường cần đổi.
+- CORS mặc định chỉ chấp nhận localhost và 127.0.0.1 trên cổng 5173 hoặc 4173. Trước khi triển khai frontend, đặt Edge Function secret PAIRING_ALLOWED_ORIGINS thành danh sách origin HTTPS production chính xác, phân cách bằng dấu phẩy. Không dùng wildcard.
+- Gateway verify_jwt=false để hỗ trợ public /time và API keys mới; các route protected xác minh JWT bên trong function. Rate limit theo actor và giới hạn body là best effort theo isolate, không phải distributed rate limiter. Không ghi credential vào repo hoặc frontend.
+- Hosted Auth chưa hoàn tất bootstrap: trong Supabase Dashboard, tắt public signup và anonymous sign-ins, giữ Email provider; tạo đúng một tài khoản Host bằng Authentication > Users. Sau đó liên kết UUID của Host với singleton private.events (id=1) bằng thao tác quản trị riêng. Không sử dụng tài khoản giả cho production. Cấu hình trong supabase/config.toml là cấu hình local; không tự động áp dụng lên hosted project.
+- Kiểm thử HTTP: chạy `node supabase/tests/pairing_api_smoke.mjs` với hai biến môi trường PAIRING_API_URL và PAIRING_PUBLISHABLE_KEY. Không commit token. Các probe Host/non-Host tùy chọn chỉ đọc hoặc gửi input không hợp lệ; không thay đổi kết quả sự kiện. Cần rehearsal riêng với Host hợp lệ trước khi vận hành.
