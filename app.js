@@ -4,8 +4,13 @@ import {motionEnabled,onMotionChange} from './motion.js';
 import {GENDERS,FLIP_MS,millis,visiblePlayer,reduceSnapshot,timeline,nextBoundary,drawAllowed,revealTargets} from './services/live-state.js';
 
 const mode=new URLSearchParams(location.search).get('mode');
-if(mode==='demo')await import('./demo-stage.js');
-else await startStage();
+function startupFailed(){
+ const button=document.getElementById('draw');button.disabled=true;button.textContent='CHỜ ĐỒNG BỘ';
+ document.getElementById('status').textContent='KHÔNG KHỞI TẠO ĐƯỢC SÂN KHẤU';
+ document.querySelector('footer').textContent='KIỂM TRA CẤU HÌNH // TẢI LẠI TRANG';
+}
+if(mode==='demo')void import('./demo-stage.js').catch(startupFailed);
+else void startStage().catch(startupFailed);
 
 async function startStage(){
  const rehearsal=mode==='rehearsal',hostRequested=mode==='host';
