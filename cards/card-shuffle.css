@@ -1,39 +1,47 @@
-/* Riffle V4 presentation only; existing card reveal CSS is untouched. */
+/* Riffle V4 presentation only; the live card skin remains the source of truth. */
 .roster {position:relative;}
 .shuffle-deck {position:absolute;inset:48px 5px 5px;z-index:12;overflow:hidden;pointer-events:none;
   background:linear-gradient(145deg,#282e25f5,#171b18f5);border:1px solid #b69a5f55;}
 .shuffle-area {position:absolute;inset:8px;overflow:hidden;}
 .shuffle-card {position:absolute;left:50%;top:50%;transform-origin:center;pointer-events:none;
   will-change:transform;user-select:none;container-type:inline-size;}
-.shuffle-card .face {transform:none;backface-visibility:visible;gap:3px;border-radius:6px;
-  box-shadow:inset 0 0 0 3px #111811,inset 0 0 0 4px #998453,0 5px 10px #0008;}
-.shuffle-card .crest {width:82%;max-width:none;}
-/* Keep the miniature deck typography independent from the mobile stage-card rules.
-   Container units scale labels with each simulated card instead of the viewport. */
-.shuffle-deck .shuffle-card .kicker,
-.shuffle-mobile .shuffle-card .kicker,
-.shuffle-flight .kicker {
-  font-size:5px;font-size:clamp(3px,5cqw,5px);
-  letter-spacing:.2px;letter-spacing:.25cqw;
+/* The flight card inherits the exact live face. Only miniature packet cards
+   receive proportional frame/shadow sizing for their reduced dimensions. */
+.shuffle-card .face {backface-visibility:visible;-webkit-backface-visibility:visible;}
+.shuffle-deck .shuffle-card .face {
+  gap:clamp(2px,4.4cqw,10px);
+  border-radius:clamp(4px,4.8cqw,11px);
+  box-shadow:
+    inset 0 0 0 clamp(2px,2.2cqw,5px) #111811,
+    inset 0 0 0 clamp(2.5px,2.63cqw,6px) #998453,
+    inset 0 0 clamp(10px,15.8cqw,36px) #02080299,
+    0 clamp(4px,7cqw,16px) clamp(6px,11.4cqw,26px) #0009;
+}
+.shuffle-deck .shuffle-card .kicker {
+  font-size:clamp(3px,5cqw,5px);
+  letter-spacing:.25cqw;
   line-height:1;white-space:nowrap;
-  top:8px;top:8cqw;
+  top:8cqw;
   max-width:calc(100% - 16px);
 }
-.shuffle-deck .shuffle-card .classify,
-.shuffle-mobile .shuffle-card .classify,
-.shuffle-flight .classify {
-  font-size:6px;font-size:clamp(4px,6cqw,6px);
-  letter-spacing:.5px;letter-spacing:.5cqw;
+.shuffle-deck .shuffle-card .classify {
+  font-size:clamp(4px,6cqw,6px);
+  letter-spacing:.5cqw;
   line-height:1;white-space:nowrap;
 }
-.shuffle-card .corner {width:8px;height:8px;}
-.shuffle-card .tl,.shuffle-card .tr {top:5px;}
-.shuffle-card .bl,.shuffle-card .br {bottom:5px;}
-.shuffle-card .tl,.shuffle-card .bl {left:5px;}
-.shuffle-card .tr,.shuffle-card .br {right:5px;}
+.shuffle-deck .shuffle-card .corner {
+  width:clamp(4px,8.3cqw,19px);height:clamp(4px,8.3cqw,19px);
+  top:clamp(3px,4.4cqw,10px);bottom:clamp(3px,4.4cqw,10px);
+  left:clamp(3px,4.4cqw,10px);right:clamp(3px,4.4cqw,10px);
+}
 .shuffle-mobile {position:absolute;inset:8px 0;z-index:12;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;pointer-events:none;}
 .shuffle-deck-mobile {position:relative;inset:auto;min-width:0;}
 .shuffle-deck-mobile .shuffle-area {inset:24px 4px 6px;}
 .shuffle-label {position:absolute;top:8px;left:0;right:0;text-align:center;color:#e5c58b;font-size:.64rem;letter-spacing:.09em;}
 .shuffle-flight {position:fixed;z-index:1000;transform-origin:top left;left:0;top:0;}
+@media(max-width:520px){
+  .shuffle-flight .face {gap:5px;}
+  .shuffle-flight .kicker {font-size:7px;letter-spacing:.5px;top:12px;}
+  .shuffle-flight .corner {width:12px;height:12px;top:8px;bottom:8px;left:8px;right:8px;}
+}

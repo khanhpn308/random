@@ -63,8 +63,10 @@ export async function playShuffle({stage, rosters, slots, counts, seed, external
   function makeCard(slot) {
     const card=document.createElement('div');
     card.className='shuffle-card';
+    // Keep the exact shared back-face DOM, including foil and scan layers.
+    // The gender class preserves the same phase offset as the live card.
+    card.classList.add(slot.classList.contains('female') ? 'female' : 'male');
     const back=slot.querySelector('.back').cloneNode(true);
-    back.querySelectorAll('.scan,.foil').forEach(el=>el.remove());
     card.append(back);
     return card;
   }
@@ -151,10 +153,18 @@ export async function playShuffle({stage, rosters, slots, counts, seed, external
     const flights=decks.map((d,i)=>{
       const from=picked[i].getBoundingClientRect(), to=d.slot.getBoundingClientRect();
       const el=makeCard(d.slot);el.classList.add('shuffle-flight');
-      Object.assign(el.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px',transform:'none'});
+      // Lay out the flight clone at its final slot size, then scale it down
+      // to the packet size. Container typography therefore matches the real card
+      // throughout the flight instead of staying miniature until it lands.
+      const sx=from.width/to.width,sy=from.height/to.height;
+      Object.assign(el.style,{left:from.left+'px',top:from.top+'px',width:to.width+'px',height:to.height+'px',transform:'scale('+sx+','+sy+')'});
       document.body.append(el);nodes.push(el);picked[i].style.visibility='hidden';
-      const dx=to.left-from.left,dy=to.top-from.top,sx=to.width/from.width,sy=to.height/from.height;
-      return {el,frames:[{transform:'translate3d(0,0,0) scale(1,1)'},{transform:'translate3d('+dx*.55+'px,'+(dy*.55-18)+'px,0) scale('+(1+(sx-1)*.55)+','+(1+(sy-1)*.55)+')',offset:.55},{transform:'translate3d('+dx+'px,'+dy+'px,0) scale('+sx+','+sy+')'}]};
+      const dx=to.left-from.left,dy=to.top-from.top;
+      return {el,frames:[
+        {transform:'scale('+sx+','+sy+')'},
+        {transform:'translate3d('+dx*.55+'px,'+(dy*.55-18)+'px,0) scale('+(sx+(1-sx)*.55)+','+(sy+(1-sy)*.55)+')',offset:.55},
+        {transform:'translate3d('+dx+'px,'+dy+'px,0) scale(1,1)'}
+      ]};
     });
     await Promise.all(flights.map(f=>animate(f.el,f.frames,{duration:FLIGHT_MS,easing:'cubic-bezier(.16,.84,.2,1)'})));
   } catch(error) {
