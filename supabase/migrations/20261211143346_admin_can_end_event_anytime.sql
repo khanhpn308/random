@@ -147,7 +147,7 @@ begin
 end $$;
 
 create or replace function private.publish_state() returns jsonb
-language plpgsql security invoker set search_path='' as $$
+language plpgsql security invoker set search_path='' set timezone='UTC' as $
 declare e private.events; snap jsonb; r private.pairs; male_roster jsonb; female_roster jsonb;
   total_m bigint; total_f bigint; history jsonb; round_json jsonb;
 begin
