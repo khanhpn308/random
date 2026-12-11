@@ -14,7 +14,7 @@ async function startStage(){
  let snapshot=null,connection,conn={configured:true,joined:false,hydrated:false,clockReady:false,host:false,connected:false};
  let roundId=null,roundReady=false,shuffleAttempted=false,shuffleAbort=null,seenPending=false,confirmedRound=null;
  let timer=null,drawBusy=false,confirmBusy=false,confirmRetryAt=0,renderedVersion=-1,errorText='',errorUntil=0;
- const inFlight=new Set(),storageKey=rehearsal?'xn-rehearsal-draw':'xn-live-draw';
+ let inFlight=new Set();const storageKey=rehearsal?'xn-rehearsal-draw':'xn-live-draw';
  let savedRequest=null;
  try{savedRequest=JSON.parse(sessionStorage.getItem(storageKey)||'null');}catch{}
  const remember=value=>{savedRequest=value;try{if(value)sessionStorage.setItem(storageKey,JSON.stringify(value));else sessionStorage.removeItem(storageKey);}catch{}};
@@ -48,7 +48,7 @@ async function startStage(){
  }
  const reveal=createCardReveal({stage,slots,onIntent:requestReveal,onProgress:progress,onComplete:()=>queueMicrotask(tick)});
  function clearRound(id){
-  shuffleAbort?.abort();shuffleAbort=null;roundId=id;roundReady=false;shuffleAttempted=false;seenPending=false;confirmedRound=null;
+  shuffleAbort?.abort();shuffleAbort=null;roundId=id;inFlight=new Set();roundReady=false;shuffleAttempted=false;seenPending=false;confirmedRound=null;
   reveal.setInteractive(false);reveal.reset();$('result').textContent='? + ?';confirmRetryAt=0;
  }
  function accept(incoming){
@@ -56,6 +56,7 @@ async function startStage(){
   if(reduced.invalid){reportError({});return;}
   if(!reduced.accepted)return;
   const old=snapshot;snapshot=reduced.state;
+  if(savedRequest&&Object.prototype.hasOwnProperty.call(savedRequest,'baseRoundId')&&snapshot.version>savedRequest.version&&snapshot.round?.id&&snapshot.round.id!==savedRequest.baseRoundId)remember(null);
   if(old?.round?.id!==snapshot.round?.id)clearRound(snapshot.round?.id||null);
   if(snapshot.round?.status==='pending')seenPending=true;
   // Keep an ambiguous draw request until replay resolves it. A new pending round
@@ -108,10 +109,11 @@ async function startStage(){
    if(r.status==='pending'&&allOpen&&Number.isFinite(t.confirmAt)&&now>=t.confirmAt&&canControl()&&!confirmBusy&&now>=confirmRetryAt)void requestConfirm(r.id);
   }else reveal.setInteractive(false);
   // The server removes roster entries only after confirm. Never push local history.
-  renderRoster();
+  const visualReady=r?.status!=='confirmed'||reveal.getStates().every(s=>s==='revealed');
+  if(visualReady)renderRoster();
   const empty=!snapshot.roster.male.length||!snapshot.roster.female.length;
   const status=snapshot.eventStatus;
-  $('draw').disabled=!drawAllowed(snapshot,conn.host,canControl(),drawBusy||confirmBusy);
+  $('draw').disabled=!drawAllowed(snapshot,conn.host,canControl(),drawBusy||confirmBusy||!visualReady);
   if(status==='draft'){$('status').textContent='CHỜ BẮT ĐẦU SỰ KIỆN';$('draw').textContent='CHỜ BẮT ĐẦU';}
   else if(status==='completed'){$('status').textContent='SỰ KIỆN ĐÃ KẾT THÚC';$('draw').textContent='HOÀN TẤT GHÉP ĐÔI';}
   else if(r?.status==='pending'){
@@ -135,9 +137,9 @@ async function startStage(){
   accept(data.snapshot);return data;
  }
  async function draw(){
-  if(!drawAllowed(snapshot,conn.host,canControl(),drawBusy||confirmBusy))return;
+  if(!drawAllowed(snapshot,conn.host,canControl(),drawBusy||confirmBusy)||$('draw').disabled)return;
   drawBusy=true;tick();
-  if(!savedRequest?.id||!Number.isSafeInteger(savedRequest.version))remember({id:crypto.randomUUID(),version:snapshot.version});
+  if(!savedRequest?.id||!Number.isSafeInteger(savedRequest.version))remember({id:crypto.randomUUID(),version:snapshot.version,baseRoundId:snapshot.round?.id||null});
   const req=savedRequest;
   try{await command('/draw',{request_id:req.id,expected_version:req.version});remember(null);}
   catch(e){reportError(e);if(e?.status===409||e?.status===400)remember(null);if(e?.snapshot)accept(e.snapshot);void connection.refresh();}
@@ -148,10 +150,10 @@ async function startStage(){
   if(!canControl()||drawBusy||confirmBusy||!roundReady||!r)return;
   const targets=revealTargets(r,target,connection.now(),inFlight);
   if(!targets.length)return;
-  const id=r.id;for(const g of targets)inFlight.add(g);
+  const id=r.id,flight=inFlight;for(const g of targets)flight.add(g);
   try{await command('/reveal',{pair_id:id,target:targets.length===2?'both':targets[0]});}
   catch(e){reportError(e);if(e?.snapshot)accept(e.snapshot);void connection.refresh();}
-  finally{for(const g of targets)inFlight.delete(g);tick();}
+  finally{for(const g of targets)flight.delete(g);tick();}
  }
  async function requestConfirm(id){
   if(confirmBusy||!canControl()||snapshot?.round?.id!==id)return;
