@@ -73,7 +73,7 @@ function routePath(path) {
 function resolveRoute(path) {
   const routes = {
     "/time":["GET","time"],"/admin/state":["GET","admin_state"],
-    "/admin/participants/import":["POST","import"],"/admin/rules":["POST","rule_create"],
+    "/admin/participants/import":["POST","import"],"/admin/rules":["POST","rule_create"],"/admin/reset":["POST","reset"],
     "/start":["POST","start"],"/draw":["POST","draw"],"/reveal":["POST","reveal"],
     "/confirm":["POST","confirm"],"/complete":["POST","complete"]
   };
@@ -161,6 +161,10 @@ function rpcCommand(route, body, actor) {
       fields(body,["expected_version","acknowledge_remaining"],["expected_version"]);
       return ["pairing_complete",{...a,p_expected_version:version(body.expected_version),
         p_acknowledge_remaining:own(body,"acknowledge_remaining")?bool(body.acknowledge_remaining):false}];
+    case "reset":
+      fields(body,["expected_version","confirmation"]);
+      if (body.confirmation!=="RESET") invalid();
+      return ["pairing_reset",{...a,p_expected_version:version(body.expected_version),p_confirmation:body.confirmation}];
     default: throw new ApiError(404,"NOT_FOUND");
   }
 }

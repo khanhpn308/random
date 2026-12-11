@@ -36,7 +36,7 @@ async function check(path,method,status,code,{body,origin,token,preflight}={}){
 await check("/time","GET",200);
 for(const [path,method] of [
   ["/admin/state","GET"],["/admin/participants/import","POST"],["/admin/participants/"+id,"PATCH"],
-  ["/admin/rules","POST"],["/admin/rules/"+id,"PATCH"],["/start","POST"],["/draw","POST"],
+  ["/admin/rules","POST"],["/admin/rules/"+id,"PATCH"],["/admin/reset","POST"],["/start","POST"],["/draw","POST"],
   ["/reveal","POST"],["/confirm","POST"],["/complete","POST"]
 ]) await check(path,method,401,"UNAUTHENTICATED",method==="GET"?{}:{body:{}});
 await check("/reveal","POST",401,"UNAUTHENTICATED",{token:"aaa.bbb.ccc",body:{pair_id:id,target:"both"}});
@@ -48,6 +48,7 @@ await check("/draw","OPTIONS",204,undefined,{origin:"http://localhost:5173",pref
 await check("/time","GET",200,undefined,{origin:"http://localhost:5173"});
 if(process.env.PAIRING_NON_HOST_JWT){
   await check("/admin/state","GET",403,"FORBIDDEN",{token:process.env.PAIRING_NON_HOST_JWT});
+  await check("/admin/reset","POST",403,"FORBIDDEN",{token:process.env.PAIRING_NON_HOST_JWT,body:{expected_version:0,confirmation:"RESET"}});
 }
 if(process.env.PAIRING_HOST_JWT){
   const token=process.env.PAIRING_HOST_JWT;
@@ -56,5 +57,6 @@ if(process.env.PAIRING_HOST_JWT){
   await check("/draw","POST",400,"INVALID_INPUT",{token,body:{request_id:id,expected_version:0,actor_id:id}});
   await check("/reveal","POST",400,"INVALID_INPUT",{token,body:{pair_id:id,target:"bad"}});
   await check("/admin/participants/import","POST",400,"INVALID_INPUT",{token,body:{rows:[]}});
+  await check("/admin/reset","POST",400,"INVALID_INPUT",{token,body:{expected_version:0,confirmation:"NO"}});
 }
 console.log("PASS:",count,"HTTP probes");

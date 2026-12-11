@@ -22,6 +22,7 @@ function clearRule(){ruleDraftId=null;$('rule-id').value='';$('rule-enabled').ch
 function clearPrivate(){
  state=null;resetPreview();clearRule();for(const id of ['paste-names','csv-file','search','edit-name','edit-id'])$(id).value='';
  if($('edit-dialog').open)$('edit-dialog').close();
+ if($('reset-dialog').open)$('reset-dialog').close();$('reset-phrase').value='';$('reset-ack').checked=false;
  for(const id of ['roster-rows','rule-rows','result-rows','rule-male','rule-female'])$(id).replaceChildren();
  for(const id of ['consent','rules-disclosed','ack-remaining'])$(id).checked=false;
  $('admin').hidden=true;
@@ -48,7 +49,7 @@ function render(){
  $('event-summary').textContent=c.m+' nam / '+c.f+' nữ còn lại · '+c.possible+' cặp tối đa · '+c.remaining+' người dư dự kiến.';
  $('rule-validation').textContent=draft()?(validRules()?state.rules.filter(r=>r.enabled).length+' chỉ định active; không phát hiện rule lỗi.':'Có rule không hợp lệ.'):'Chỉ định đã khóa.';
  const r=s.round;$('pending-status').textContent=r&&r.status==='pending'?'Lượt '+r.number+' đang chờ xác nhận · Nam: '+(r.male.player?'đã có lệnh mở':'úp')+' · Nữ: '+(r.female.player?'đã có lệnh mở':'úp'):'Không có lượt pending.';
- $('start-area').hidden=!draft();$('complete-area').hidden=s.eventStatus!=='active';
+ $('start-area').hidden=!draft();$('complete-area').hidden=s.eventStatus!=='active';$('reset-area').hidden=s.eventStatus!=='completed';
  renderRoster();renderRules();renderResults();controls();
 }
 function controls(){
@@ -59,6 +60,8 @@ function controls(){
  $('start').disabled=!STAGE_LIVE_READY||!w||!d||!c.m||!c.f||!validRules()||!$('consent').checked||!$('rules-disclosed').checked;
  $('start-lock').hidden=STAGE_LIVE_READY;
  $('complete').disabled=!STAGE_LIVE_READY||!w||s.eventStatus!=='active'||s.round?.status==='pending'||((c.m+c.f)>0&&!$('ack-remaining').checked);
+ $('reset-open').disabled=!w||s.eventStatus!=='completed';
+ $('reset-confirm').disabled=!w||s.eventStatus!=='completed'||$('reset-phrase').value!=='RESET'||!$('reset-ack').checked;
  $('export').disabled=!s.history.length;$('refresh').disabled=busy||refreshing;$('logout').disabled=busy;
  $('edit-form').querySelector('button[type=submit]').disabled=!w||!d;
  renderRuleConflict();for(const b of all('#roster-rows button,#rule-rows button'))b.disabled=!w||!d;
@@ -151,6 +154,10 @@ $('rule-form').addEventListener('submit',async e=>{e.preventDefault();if($('rule
 for(const id of ['consent','rules-disclosed','ack-remaining'])$(id).addEventListener('change',controls);
 $('start').addEventListener('click',()=>{if(!STAGE_LIVE_READY||$('start').disabled||!confirm('Bắt đầu sự kiện thật? Danh sách và chỉ định sẽ bị khóa.'))return;void mutate('/start','POST',{expected_version:state.version},'Đã bắt đầu sự kiện.');});
 $('complete').addEventListener('click',()=>{if(!STAGE_LIVE_READY||$('complete').disabled||!confirm('Kết thúc sự kiện thật? Không thể mở lại.'))return;void mutate('/complete','POST',{expected_version:state.version,acknowledge_remaining:$('ack-remaining').checked},'Đã kết thúc sự kiện.');});
+$('reset-open').addEventListener('click',()=>{if($('reset-open').disabled||!state||state.snapshot.eventStatus!=='completed')return;$('reset-phrase').value='';$('reset-ack').checked=false;controls();$('reset-dialog').showModal();});
+$('reset-cancel').addEventListener('click',()=>$('reset-dialog').close());
+$('reset-phrase').addEventListener('input',controls);$('reset-ack').addEventListener('change',controls);
+$('reset-form').addEventListener('submit',async e=>{e.preventDefault();if($('reset-confirm').disabled||!state||state.snapshot.eventStatus!=='completed')return;const ok=await mutate('/admin/reset','POST',{expected_version:state.version,confirmation:'RESET'},'Đã xóa dữ liệu đợt test. Hệ thống đã sẵn sàng chuẩn bị sự kiện mới.');if(ok){$('reset-dialog').close();$('reset-phrase').value='';$('reset-ack').checked=false;controls();}});
 $('export').addEventListener('click',()=>{if(state?.snapshot.history.length)download('ket-qua-xom-ngheo.csv',historyCsv(state.snapshot.history));});
 window.addEventListener('online',()=>{if(sessionId)void refresh();});
 window.addEventListener('offline',()=>{online=false;connection('Ngoại tuyến');controls();});

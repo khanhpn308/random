@@ -56,7 +56,7 @@ Kiểm tra Airdrop trên desktop/mobile, fallback khi thiếu asset và `prefers
 
 ## Backend — Supabase Edge API
 
-Edge Function `pairing` kết nối 9 RPC server-only theo [BACKEND_SPEC.md](BACKEND_SPEC.md), đã tích hợp vào sân khấu live, bản demo chạy riêng bằng ?mode=demo. Base URL: `https://dhwafqqpryldacfzjehr.supabase.co/functions/v1/pairing`.
+Edge Function `pairing` kết nối 10 RPC server-only theo [BACKEND_SPEC.md](BACKEND_SPEC.md), đã tích hợp vào sân khấu live, bản demo chạy riêng bằng ?mode=demo. Base URL: `https://dhwafqqpryldacfzjehr.supabase.co/functions/v1/pairing`.
 
 - Viewer: GET /time (đồng hồ server), đọc public.live_state qua Data API. Các route quản trị/điều khiển yêu cầu access JWT của người dùng trong Authorization Bearer và publishable key trong apikey. Auth server xác minh JWT; RPC kiểm tra Host theo events.admin_user_id.
 - POST /admin/participants/import nhận object có trường rows (mảng id, display_name, gender), tối đa 500 dòng và 256 KiB body. POST /admin/rules nhận id, male_id, female_id, enabled. PATCH /admin/rules/:id nhận đầy đủ male_id, female_id, enabled để không phát sinh thao tác read/merge ngoài transaction. PATCH participant chỉ nhận các trường cần đổi.
@@ -69,7 +69,7 @@ Edge Function `pairing` kết nối 9 RPC server-only theo [BACKEND_SPEC.md](BAC
 
 Trang riêng `/admin.html`, không đổi sân khấu. Sao chép `.env.example` sang `.env.local`, lấy publishable key từ Dashboard Settings → API Keys, chạy `npm install`, `npm run test:admin`, `npm run dev`, mở `http://localhost:5173/admin.html`. Build multi-page: `npm run build`, `npm run preview` rồi mở `/admin.html`.
 
-SDK `@supabase/supabase-js` pin 2.109.0. Tạo và commit package-lock.json khi chạy npm install trong môi trường có Internet; chưa xác minh build trong môi trường hiện tại. Không dùng service_role/secret trong Vite. Login dùng tài khoản Host đã tạo. Start/Complete đã nối API và hiện được mở khóa theo yêu cầu chủ sở hữu (`STAGE_LIVE_READY=true`). Đây là mở khóa điều khiển, không phải xác nhận nghiệm thu Realtime end-to-end; không start production trước khi kiểm tra Host/Viewer và đồng bộ trên thiết bị thật. Link Host/Viewer trỏ vào sân khấu live. Khi có origin Vercel chính thức, cấu hình PAIRING_ALLOWED_ORIGINS trên Edge Function và hai biến VITE_ trên Vercel.
+SDK `@supabase/supabase-js` pin 2.109.0. Tạo và commit package-lock.json khi chạy npm install trong môi trường có Internet; chưa xác minh build trong môi trường hiện tại. Không dùng service_role/secret trong Vite. Login dùng tài khoản Host đã tạo. Start/Complete đã nối API và hiện được mở khóa theo yêu cầu chủ sở hữu (`STAGE_LIVE_READY=true`). Sau khi một đợt test đã completed, tab Sự kiện có nút Xóa dữ liệu đợt test; Host phải nhập chính xác `RESET`. Thao tác chỉ xóa participants, pairing_rules, pairs/history của sự kiện và đưa singleton về draft; giữ tài khoản Host, schema và assets. Không dùng để xóa dữ liệu sự kiện production. Đây là mở khóa điều khiển, không phải xác nhận nghiệm thu Realtime end-to-end; không start production trước khi kiểm tra Host/Viewer và đồng bộ trên thiết bị thật. Link Host/Viewer trỏ vào sân khấu live. Khi có origin Vercel chính thức, cấu hình PAIRING_ALLOWED_ORIGINS trên Edge Function và hai biến VITE_ trên Vercel.
 
 ## Frontend — Realtime C
 
