@@ -32,8 +32,10 @@ function apply(data){
  if(!data||!data.snapshot||!Number.isSafeInteger(data.version)||data.version!==data.snapshot.version)throw Error('Snapshot không hợp lệ.');
  if(state&&data.version<state.version)return;
  if(data.snapshot.eventStatus==='draft'&&(!Array.isArray(data.participants)||!Array.isArray(data.rules)))throw Error('Thiếu dữ liệu quản trị.');
+ const previousStatus=state?.snapshot.eventStatus;
  const changed=!state||data.version!==state.version;
  state={snapshot:data.snapshot,version:data.version,participants:data.participants||[],rules:data.rules||[]};
+ if(draft()&&previousStatus&&previousStatus!=='draft'){clearRule();resetPreview();$('search').value='';$('gender-filter').value='all';$('status-filter').value='all';}
  if(!draft()){resetPreview();clearRule();$('paste-names').value='';$('csv-file').value='';if($('edit-dialog').open)$('edit-dialog').close();}
  if(changed)render();else controls();
 }
@@ -44,7 +46,7 @@ function render(){
  const s=state.snapshot,c=counts(state);
  $('event-status').textContent=statusName(s.eventStatus);$('version').textContent='Snapshot version '+state.version;
  $('count-m').textContent=c.m;$('count-f').textContent=c.f;$('count-pairs').textContent=s.history.length;$('count-extra').textContent=c.remaining;
- $('roster-lock').textContent=draft()?'Chỉnh sửa trước khi bắt đầu. Tên trùng vẫn có ID riêng.':'Danh sách đã khóa. Hiển thị người chưa ghép từ snapshot công khai.';
+ $('roster-lock').textContent=draft()?'Có thể sửa hoặc xóa từng người trước khi bắt đầu; xóa người sẽ xóa chỉ định liên quan. Tên trùng vẫn có ID riêng.':'Danh sách đã khóa. Hiển thị người chưa ghép từ snapshot công khai.';
  $('import-area').hidden=!draft();$('status-filter').disabled=!draft();$('rules-lock').textContent=draft()?'':'Quy tắc đã khóa; API không trả mapping sau start.';$('rule-form').hidden=!draft();
  $('event-summary').textContent=c.m+' nam / '+c.f+' nữ còn lại · '+c.possible+' cặp tối đa · '+c.remaining+' người dư dự kiến.';
  $('rule-validation').textContent=draft()?(validRules()?state.rules.filter(r=>r.enabled).length+' chỉ định active; không phát hiện rule lỗi.':'Có rule không hợp lệ.'):'Chỉ định đã khóa.';
@@ -110,7 +112,8 @@ async function deleteParticipant(p){
  const linkedRules=state.rules.filter(rule=>rule.male_id===p.id||rule.female_id===p.id).length;
  const extra=linkedRules?`\n${linkedRules} chỉ định liên quan cũng sẽ bị xóa.`:'';
  if(!confirm(`Xóa ${p.display_name} khỏi danh sách?${extra}\nKhông thể hoàn tác.`))return;
- await mutate('/admin/participants/'+p.id,'DELETE',{expected_version:state.version},`Đã xóa ${p.display_name}${linkedRules?' và '+linkedRules+' chỉ định liên quan':''}.`);
+ const ok=await mutate('/admin/participants/'+p.id,'DELETE',{expected_version:state.version},`Đã xóa ${p.display_name}${linkedRules?' và '+linkedRules+' chỉ định liên quan':''}.`);
+ if(ok){clearRule();renderRules();controls();}
 }
 function leaveSession(message=''){
  epoch++;sessionId=null;online=false;busy=false;refreshing=false;queued=false;
