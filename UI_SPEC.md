@@ -168,6 +168,14 @@ Một lần bấm nút RÚT THẺ GHÉP ĐÔI, một kết quả từ `drawPair(
 - `cards/card-shuffle.js` và `cards/card-shuffle.css` là lớp animation độc lập; không nhận danh tính người chơi, không chọn lại kết quả. Khóa draw/mở thẻ trong lúc xào; chỉ mở reveal khi cả hai thẻ tới đích. Roster và lịch sử cập nhật sau khi mở cả hai như trước.
 - Motion off, renderer lỗi, đổi viewport hoặc tab ẩn giữa lượt: bỏ qua hoặc dừng animation trang trí, dọn overlay rồi chuyển sang hai thẻ úp của cặp đã nhận; không mất lượt. Không đổi L0/L1 hoặc Card Motion V3.
 
+### 6.3 Host/Admin — quyền kết thúc sự kiện
+
+- Host/Admin đã đăng nhập và được xác thực là chủ sự kiện có thể kết thúc bất kỳ sự kiện đang `active` nào, không phụ thuộc số người chưa ghép, pool lệch hay đang có lượt rút thẻ `pending`.
+- Không yêu cầu checkbox xác nhận người còn dư. Nút kết thúc chỉ phụ thuộc trạng thái `active`, kết nối hợp lệ và trạng thái request không bận; vẫn giữ hộp thoại xác nhận một lần để tránh click nhầm.
+- Nếu đang có lượt `pending`, thao tác kết thúc hủy lượt đó atomically (`pending` → `cancelled`) và trả hai người `reserved` về `available`. Nếu chỉ một thẻ đã mở, lượt vẫn bị hủy; danh tính chưa trở thành kết quả ghép đôi.
+- Các cặp `confirmed`, lịch sử và người chưa ghép được giữ nguyên. Lượt `cancelled` không xuất hiện trong lịch sử hoặc sân khấu công khai; sân khấu hiển thị lượt `confirmed` gần nhất, hoặc trạng thái kết thúc nếu chưa có cặp nào được xác nhận.
+- Không bỏ xác thực Host, optimistic version check, kiểm tra kết nối hoặc transaction. Quyền cao nhất là quyền điều hành của tài khoản Host đã xác thực, không phải quyền công khai cho Viewer.
+
 ## 7. Không được làm
 
 - Không tạo một ảnh lớn chứa toàn UI hoặc cắt screenshot thành các panel tĩnh; không hardcode tên và kết quả vào ảnh.

@@ -24,7 +24,7 @@ function clearPrivate(){
  if($('edit-dialog').open)$('edit-dialog').close();
  if($('reset-dialog').open)$('reset-dialog').close();$('reset-phrase').value='';$('reset-ack').checked=false;
  for(const id of ['roster-rows','rule-rows','result-rows','rule-male','rule-female'])$(id).replaceChildren();
- for(const id of ['consent','rules-disclosed','ack-remaining'])$(id).checked=false;
+ for(const id of ['consent','rules-disclosed'])$(id).checked=false;
  $('admin').hidden=true;
 }
 function download(filename,content){const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -62,7 +62,7 @@ function controls(){
   $('csv-save').disabled=!w||!d||!$('csv-file').files.length;
  $('start').disabled=!STAGE_LIVE_READY||!w||!d||!c.m||!c.f||!validRules()||!$('consent').checked||!$('rules-disclosed').checked;
  $('start-lock').hidden=STAGE_LIVE_READY;
- $('complete').disabled=!STAGE_LIVE_READY||!w||s.eventStatus!=='active'||s.round?.status==='pending'||((c.m+c.f)>0&&!$('ack-remaining').checked);
+ $('complete').disabled=!STAGE_LIVE_READY||!w||s.eventStatus!=='active';
  const resetAllowed=['draft','completed'].includes(s.eventStatus);
  $('reset-open').disabled=!w||!resetAllowed;
  $('reset-confirm').disabled=!w||!resetAllowed||$('reset-phrase').value!=='RESET'||!$('reset-ack').checked;
@@ -183,9 +183,9 @@ $('edit-form').addEventListener('submit',async e=>{e.preventDefault();try{$('edi
 for(const id of ['rule-male','rule-female','rule-enabled'])$(id).addEventListener('change',renderRuleConflict);
 $('rule-reset').addEventListener('click',()=>{clearRule();renderRules();});
 $('rule-form').addEventListener('submit',async e=>{e.preventDefault();if($('rule-save').disabled)return;const existing=Boolean($('rule-id').value),id=$('rule-id').value||ruleDraftId||crypto.randomUUID();ruleDraftId=id;const body={male_id:$('rule-male').value,female_id:$('rule-female').value,enabled:$('rule-enabled').checked};if(await mutate(existing?'/admin/rules/'+id:'/admin/rules',existing?'PATCH':'POST',existing?body:{id,...body},'Đã lưu chỉ định.')){clearRule();renderRules();controls();}});
-for(const id of ['consent','rules-disclosed','ack-remaining'])$(id).addEventListener('change',controls);
+for(const id of ['consent','rules-disclosed'])$(id).addEventListener('change',controls);
 $('start').addEventListener('click',()=>{if(!STAGE_LIVE_READY||$('start').disabled||!confirm('Bắt đầu sự kiện thật? Danh sách và chỉ định sẽ bị khóa.'))return;void mutate('/start','POST',{expected_version:state.version},'Đã bắt đầu sự kiện.');});
-$('complete').addEventListener('click',()=>{if(!STAGE_LIVE_READY||$('complete').disabled||!confirm('Kết thúc sự kiện thật? Không thể mở lại.'))return;void mutate('/complete','POST',{expected_version:state.version,acknowledge_remaining:$('ack-remaining').checked},'Đã kết thúc sự kiện.');});
+$('complete').addEventListener('click',()=>{if(!STAGE_LIVE_READY||$('complete').disabled)return;const pending=state.snapshot.round?.status==='pending';const message=pending?'Kết thúc sự kiện ngay? Lượt đang chờ sẽ bị hủy; hai người đang được giữ chỗ sẽ trở về danh sách chưa ghép. Các cặp đã xác nhận được giữ nguyên. Không thể mở lại sự kiện.':'Kết thúc sự kiện ngay? Người chưa ghép sẽ được giữ trong danh sách. Các cặp đã xác nhận được giữ nguyên. Không thể mở lại sự kiện.';if(!confirm(message))return;void mutate('/complete','POST',{expected_version:state.version},'Đã kết thúc sự kiện. Lượt chờ đã được hủy (nếu có); người được giữ chỗ đã trở về danh sách chưa ghép.');});
 $('reset-open').addEventListener('click',()=>{if($('reset-open').disabled||!state||!['draft','completed'].includes(state.snapshot.eventStatus))return;$('reset-phrase').value='';$('reset-ack').checked=false;controls();$('reset-dialog').showModal();});
 $('reset-cancel').addEventListener('click',()=>$('reset-dialog').close());
 $('reset-phrase').addEventListener('input',controls);$('reset-ack').addEventListener('change',controls);

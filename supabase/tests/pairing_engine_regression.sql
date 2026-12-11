@@ -88,6 +88,45 @@ begin
     raise exception using errcode='ZX003',message='rollback pure random fixture';
   exception when sqlstate 'ZX003' then null;
   end;
+  -- Host may complete at any time: cancel a partially revealed pending draw,
+  -- release its reserved participants, and preserve unmatched people/history.
+  begin
+    insert into auth.users(id) values(h);
+    insert into private.events(admin_user_id) values(h);
+    execute 'set local role service_role';
+    x:=public.pairing_import(h,jsonb_build_array(
+      jsonb_build_object('id',m1,'display_name','Demo pending male','gender','male'),
+      jsonb_build_object('id',m2,'display_name','Demo unmatched male','gender','male'),
+      jsonb_build_object('id',f,'display_name','Demo pending female','gender','female')));
+    x:=public.pairing_start(h,(x->>'version')::bigint);
+    x:=public.draw_pair(h,req,(x->>'version')::bigint);
+    select * into r from private.pairs where request_id=req;
+    perform pg_sleep(greatest(0,extract(epoch from r.face_down_at-clock_timestamp()))+0.05);
+    x:=public.reveal_pair(h,r.id,'male');
+    v:=(x->>'version')::bigint;
+    -- Deliberately omit p_acknowledge_remaining (defaults to false).
+    x:=public.pairing_complete(h,v);
+    if x#>>'{snapshot,eventStatus}'<>'completed' then
+      raise exception 'Host could not complete event with unmatched participants';
+    end if;
+    select * into r from private.pairs where request_id=req;
+    if r.status<>'cancelled' or r.male_reveal_at is null or r.female_reveal_at is not null then
+      raise exception 'Pending partial reveal was not safely cancelled';
+    end if;
+    select count(*) into n from private.participants where status='available';
+    if n<>3 then raise exception 'Unmatched participants were not all released: %',n; end if;
+    select count(*) into n from private.participants where status='reserved';
+    if n<>0 then raise exception 'Reserved participants remain after cancellation: %',n; end if;
+    if x#>'{snapshot,round}' is distinct from 'null'::jsonb
+      or jsonb_array_length(x#>'{snapshot,history}')<>0
+      or jsonb_array_length(x#>'{snapshot,roster,male}')<>2
+      or jsonb_array_length(x#>'{snapshot,roster,female}')<>1 then
+      raise exception 'Cancelled round leaked into public projection or roster was lost';
+    end if;
+    execute 'reset role';
+    raise exception using errcode='ZX004',message='rollback Host completion fixture';
+  exception when sqlstate 'ZX004' then null;
+  end;
   if exists(select 1 from auth.users where id=h) or exists(select 1 from private.events)
     or exists(select 1 from private.participants) or exists(select 1 from private.pairs)
     or exists(select 1 from private.pairing_rules) or (select payload from public.live_state where id=1) is distinct from original then
@@ -95,4 +134,4 @@ begin
   end if;
 end $test$;
 select 'PASS' as result,18 as denied_rpc_probes,
- 'reserved-only, projection failure rollback, male-first, pure random, minimum timing, cleanup' as checks;
+ 'reserved-only, projection rollback, male-first, pure random, minimum timing, Host anytime completion/cancel/release, cleanup' as checks;
