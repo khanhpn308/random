@@ -292,7 +292,7 @@ Triển khai:
 2. Deploy Edge Function; kiểm tra secret env, JWT signing/API key tương thích phiên bản Supabase hiện hành. Smoke test quyền, state, recovery, concurrent requests. Chạy advisors/security checks; không có anonymous write/private leak.
 3. Build Vite, import GitHub repo vào Vercel, root repo, Vite preset, npm run build, output dist; env public URL/key, HTTPS, domain *.vercel.app. Verify cả index.html và admin.html. Không thay frontend hosting nếu chưa được yêu cầu.
 4. Test bằng dữ liệu giả ở local/preview hoặc project test tách biệt nếu quota cho phép; không chạy thử draw trên event thật. Trước sự kiện kiểm tra project không pause, login Host, socket/clock, desktop/mobile, quota; export danh sách backup riêng và rehearsal. Chỉ nhập roster/rules thật vào production sau nghiệm thu; start một lần.
-5. Sau event complete, export history, giữ read-only theo thời hạn đã công bố; không tự reset/xóa hoặc upgrade.
+5. Sau event complete, export history và giữ read-only theo thời hạn đã công bố. Chỉ reset khi Host xác nhận dữ liệu hiện tại là test và dùng đúng quy trình reset đã mô tả; không reset production, không xóa Host/schema hoặc upgrade.
 
 Tham chiếu chính thức (kiểm tra lại khi implement):
 - https://supabase.com/pricing
