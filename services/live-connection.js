@@ -81,14 +81,24 @@ export function createLiveConnection({hostRequested,onSnapshot,onConnection}){
    }
   });
  }
- function recover(){
+ function recover({force=false}={}){
   if(closed||!supabase)return;
-  if(!navigator.onLine||document.visibilityState!=='visible'){hydrated=false;host=false;report();clearTimeout(retry);retry=null;return;}
-  if(!channel)subscribe();void refresh({reclock:true});
+  if(!navigator.onLine||document.visibilityState!=='visible'){
+   report();clearTimeout(retry);retry=null;return;
+  }
+  if(!channel)subscribe();
+  // Focus events are frequent and do not imply a lost Realtime session.
+  // Rehydrate only after a network/visibility transition or when unhealthy.
+  if(refreshing)return;
+  if(!force&&joined&&hydrated&&clock){report();return;}
+  void refresh({reclock:!clock});
  }
  function start(){
   if(!supabase){report();return;}
-  listen(window,'online',recover);listen(window,'offline',recover);listen(document,'visibilitychange',recover);listen(window,'focus',recover);
+  listen(window,'online',()=>recover({force:true}));
+  listen(window,'offline',recover);
+  listen(document,'visibilitychange',()=>recover({force:document.visibilityState==='visible'}));
+  listen(window,'focus',recover);
   if(hostRequested){
    const {data}=supabase.auth.onAuthStateChange((event)=>{
     if(!['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event))return;
