@@ -56,7 +56,7 @@ Kiểm tra Airdrop trên desktop/mobile, fallback khi thiếu asset và `prefers
 
 ## Backend — Supabase Edge API
 
-Edge Function `pairing` kết nối 9 RPC server-only theo [BACKEND_SPEC.md](BACKEND_SPEC.md), chưa tích hợp vào UI demo. Base URL: `https://dhwafqqpryldacfzjehr.supabase.co/functions/v1/pairing`.
+Edge Function `pairing` kết nối 9 RPC server-only theo [BACKEND_SPEC.md](BACKEND_SPEC.md), đã tích hợp vào sân khấu live, bản demo chạy riêng bằng ?mode=demo. Base URL: `https://dhwafqqpryldacfzjehr.supabase.co/functions/v1/pairing`.
 
 - Viewer: GET /time (đồng hồ server), đọc public.live_state qua Data API. Các route quản trị/điều khiển yêu cầu access JWT của người dùng trong Authorization Bearer và publishable key trong apikey. Auth server xác minh JWT; RPC kiểm tra Host theo events.admin_user_id.
 - POST /admin/participants/import nhận object có trường rows (mảng id, display_name, gender), tối đa 500 dòng và 256 KiB body. POST /admin/rules nhận id, male_id, female_id, enabled. PATCH /admin/rules/:id nhận đầy đủ male_id, female_id, enabled để không phát sinh thao tác read/merge ngoài transaction. PATCH participant chỉ nhận các trường cần đổi.
@@ -69,4 +69,26 @@ Edge Function `pairing` kết nối 9 RPC server-only theo [BACKEND_SPEC.md](BAC
 
 Trang riêng `/admin.html`, không đổi sân khấu. Sao chép `.env.example` sang `.env.local`, lấy publishable key từ Dashboard Settings → API Keys, chạy `npm install`, `npm run test:admin`, `npm run dev`, mở `http://localhost:5173/admin.html`. Build multi-page: `npm run build`, `npm run preview` rồi mở `/admin.html`.
 
-SDK `@supabase/supabase-js` pin 2.109.0. Tạo và commit package-lock.json khi chạy npm install trong môi trường có Internet; chưa xác minh build trong môi trường hiện tại. Không dùng service_role/secret trong Vite. Login dùng tài khoản Host đã tạo. Start/Complete đã nối API nhưng khóa bằng STAGE_LIVE_READY=false cho đến khi sân khấu live hoàn tất; không start production từ demo. Link Host/Viewer hiện chỉ là demo. Khi có origin Vercel chính thức, cấu hình PAIRING_ALLOWED_ORIGINS trên Edge Function và hai biến VITE_ trên Vercel.
+SDK `@supabase/supabase-js` pin 2.109.0. Tạo và commit package-lock.json khi chạy npm install trong môi trường có Internet; chưa xác minh build trong môi trường hiện tại. Không dùng service_role/secret trong Vite. Login dùng tài khoản Host đã tạo. Start/Complete đã nối API nhưng khóa bằng STAGE_LIVE_READY=false cho đến khi nghiệm thu trình duyệt và Realtime live; không start production từ demo. Link Host/Viewer trỏ vào sân khấu live. Khi có origin Vercel chính thức, cấu hình PAIRING_ALLOWED_ORIGINS trên Edge Function và hai biến VITE_ trên Vercel.
+
+## Frontend — Realtime C
+
+Trang chính mặc định là Viewer, không có quyền điều khiển, kể cả khi trình duyệt có session Host. Các URL local:
+
+- `http://localhost:5173/` hoặc `/?mode=viewer`: Viewer thật, không cần login.
+- `/?mode=host`: Host thật, đăng nhập ở `/admin.html` cùng origin trước. Server phải xác minh quyền qua /admin/state; query param không cấp quyền.
+- `/?mode=rehearsal`: rehearsal offline với 3+3 người giả, cùng controller/timeline/renderer live, chỉ lưu sessionStorage theo tab, không gọi Supabase. F5 giữ lượt; mở tab mới không sao chép session để bắt đầu rehearsal mới. Không phải Realtime test giữa thiết bị.
+- `/?mode=demo`: demo UI cũ với mock data; không fallback tự động sang demo khi lỗi mạng/cấu hình.
+
+Sân khấu subscribe duy nhất public.live_state, hydrate snapshot sau SUBSCRIBED và loại version cũ. Server clock lấy mẫu RTT từ /time; seed điều khiển riêng phần xào bài mô phỏng. Card Motion V3 giữ CSS cũ, renderer chỉ nhận tên thẻ đã được server cấp quyền reveal; roster/history theo confirmed snapshot. Late join bỏ qua phần shuffle đã trễ (không seek WAAPI), flip trễ có thể snap về trạng thái đúng, không replay cặp cũ. Host khóa command khi socket/hydration/clock/auth chưa sẵn sàng. Draw request ID giữ trong sessionStorage khi response chưa rõ; khi snapshot đã có round mới không tạo thêm draw. Host auto confirm sau khi cả hai thẻ đã nhận lệnh mở, đến đủ mốc flip và render hoàn tất; không auto reveal.
+
+Kiểm thử local:
+
+```bash
+npm install
+node --test tests/admin-utils.test.js tests/live-state.test.js
+npm run build
+npm run dev
+```
+
+Trước khi mở khóa Start, kiểm tra rehearsal trên desktop/mobile, motion=off, F5 lúc đang xào và lúc đã mở một thẻ, click ngoài/scroll/control, đăng nhập Host và Viewer thật trong cửa sổ riêng ở draft, kiểm tra socket/clock. Không test draw trên event production đã nhập danh sách; cần môi trường test tách biệt để nghiệm thu WebSocket end-to-end (2 thiết bị, concurrency, đo skew <=500 ms). CORS origin production cần thiết lập tại Edge Function. Chưa có kết quả build và screenshot trình duyệt của revision này; STAGE_LIVE_READY vẫn false.
