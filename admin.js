@@ -1,0 +1,162 @@
+import {supabase} from './services/supabase.js';
+import {pairingApi} from './services/pairing-api.js';
+import {validateName,csvCandidates,pasteCandidates,buildPreview,ruleConflict,historyCsv,counts} from './admin-utils.js';
+
+// Set true only after integrating and verifying live Host/Viewer stage.
+const STAGE_LIVE_READY=false;
+const $=id=>document.getElementById(id);
+const all=s=>[...document.querySelectorAll(s)];
+let state=null,preview=null,busy=false,online=false,channel=null,epoch=0,sessionId=null,refreshing=false,queued=false,ruleDraftId=null;
+function notice(message,error=false){const e=$('notice');e.textContent=message;e.dataset.error=String(error);e.hidden=!message;}
+function connection(text,ok=false){$('connection').textContent=text;$('connection').dataset.ok=String(ok);}
+function cell(row,text){const td=document.createElement('td');td.textContent=String(text??'');row.append(td);return td;}
+function button(td,label,handler){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.onclick=handler;b.disabled=busy||!online;td.append(b);}
+function empty(body,cols,message){const r=document.createElement('tr'),td=cell(r,message);td.colSpan=cols;td.className='empty';body.replaceChildren(r);}
+const genderName=g=>g==='male'?'Nam':'Nữ';
+const statusName=s=>({draft:'CHUẨN BỊ',active:'ĐANG DIỄN RA',completed:'HOÀN TẤT',available:'Chờ ghép',withdrawn:'Đã rút lui',matched:'Đã ghép'})[s]||s;
+const draft=()=>state?.snapshot.eventStatus==='draft';
+const canWrite=()=>Boolean(state&&online&&!busy&&!refreshing);
+const shortId=id=>id.slice(0,8);
+function resetPreview(){preview=null;$('preview').hidden=true;for(const id of ['preview-rows','preview-errors','preview-warnings'])$(id).replaceChildren();}
+function clearRule(){ruleDraftId=null;$('rule-id').value='';$('rule-enabled').checked=true;$('rule-male').value='';$('rule-female').value='';renderRuleConflict();}
+function clearPrivate(){
+ state=null;resetPreview();clearRule();for(const id of ['paste-names','csv-file','search','edit-name','edit-id'])$(id).value='';
+ if($('edit-dialog').open)$('edit-dialog').close();
+ for(const id of ['roster-rows','rule-rows','result-rows','rule-male','rule-female'])$(id).replaceChildren();
+ for(const id of ['consent','rules-disclosed','ack-remaining'])$(id).checked=false;
+ $('admin').hidden=true;
+}
+function download(filename,content){const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function apply(data){
+ if(!data||!data.snapshot||!Number.isSafeInteger(data.version)||data.version!==data.snapshot.version)throw Error('Snapshot không hợp lệ.');
+ if(state&&data.version<state.version)return;
+ if(data.snapshot.eventStatus==='draft'&&(!Array.isArray(data.participants)||!Array.isArray(data.rules)))throw Error('Thiếu dữ liệu quản trị.');
+ const changed=!state||data.version!==state.version;
+ state={snapshot:data.snapshot,version:data.version,participants:data.participants||[],rules:data.rules||[]};
+ if(!draft()){resetPreview();clearRule();$('paste-names').value='';$('csv-file').value='';if($('edit-dialog').open)$('edit-dialog').close();}
+ if(changed)render();else controls();
+}
+function validRules(){
+ return state.rules.every(r=>!r.enabled||(state.participants.some(p=>p.id===r.male_id&&p.gender==='male'&&p.status==='available')&&state.participants.some(p=>p.id===r.female_id&&p.gender==='female'&&p.status==='available')&&!ruleConflict(state.rules,r.id,r.male_id,r.female_id)));
+}
+function render(){
+ const s=state.snapshot,c=counts(state);
+ $('event-status').textContent=statusName(s.eventStatus);$('version').textContent='Snapshot version '+state.version;
+ $('count-m').textContent=c.m;$('count-f').textContent=c.f;$('count-pairs').textContent=s.history.length;$('count-extra').textContent=c.remaining;
+ $('roster-lock').textContent=draft()?'Chỉnh sửa trước khi bắt đầu. Tên trùng vẫn có ID riêng.':'Danh sách đã khóa. Hiển thị người chưa ghép từ snapshot công khai.';
+ $('import-area').hidden=!draft();$('status-filter').disabled=!draft();$('rules-lock').textContent=draft()?'':'Quy tắc đã khóa; API không trả mapping sau start.';$('rule-form').hidden=!draft();
+ $('event-summary').textContent=c.m+' nam / '+c.f+' nữ còn lại · '+c.possible+' cặp tối đa · '+c.remaining+' người dư dự kiến.';
+ $('rule-validation').textContent=draft()?(validRules()?state.rules.filter(r=>r.enabled).length+' chỉ định active; không phát hiện rule lỗi.':'Có rule không hợp lệ.'):'Chỉ định đã khóa.';
+ const r=s.round;$('pending-status').textContent=r&&r.status==='pending'?'Lượt '+r.number+' đang chờ xác nhận · Nam: '+(r.male.player?'đã có lệnh mở':'úp')+' · Nữ: '+(r.female.player?'đã có lệnh mở':'úp'):'Không có lượt pending.';
+ $('start-area').hidden=!draft();$('complete-area').hidden=s.eventStatus!=='active';
+ renderRoster();renderRules();renderResults();controls();
+}
+function controls(){
+ if(!state)return;
+ const w=canWrite(),d=draft(),s=state.snapshot,c=counts(state);
+ for(const el of all('#import-area button,#import-area input,#import-area select,#import-area textarea,#rule-form button,#rule-form input,#rule-form select'))el.disabled=!w||!d;
+ $('import-confirm').disabled=!w||!d||!preview||preview.errors.length>0||!preview.rows.length;
+ $('start').disabled=!STAGE_LIVE_READY||!w||!d||!c.m||!c.f||!validRules()||!$('consent').checked||!$('rules-disclosed').checked;
+ $('start-lock').hidden=STAGE_LIVE_READY;
+ $('complete').disabled=!STAGE_LIVE_READY||!w||s.eventStatus!=='active'||s.round?.status==='pending'||((c.m+c.f)>0&&!$('ack-remaining').checked);
+ $('export').disabled=!s.history.length;$('refresh').disabled=busy||refreshing;$('logout').disabled=busy;
+ $('edit-form').querySelector('button[type=submit]').disabled=!w||!d;
+ renderRuleConflict();for(const b of all('#roster-rows button,#rule-rows button'))b.disabled=!w||!d;
+}
+function renderRoster(){
+ const body=$('roster-rows'),s=state.snapshot,list=draft()?state.participants:[...s.roster.male.map(p=>({id:p.id,display_name:p.name,gender:'male',status:'available'})),...s.roster.female.map(p=>({id:p.id,display_name:p.name,gender:'female',status:'available'}))];
+ const q=$('search').value.trim().toLocaleLowerCase('vi'),g=$('gender-filter').value,st=draft()?$('status-filter').value:'all';
+ const rows=list.filter(p=>(g==='all'||p.gender===g)&&(st==='all'||p.status===st)&&(!q||p.display_name.toLocaleLowerCase('vi').includes(q)||p.id.includes(q)));
+ body.replaceChildren();if(!rows.length){empty(body,4,'Không có người phù hợp.');return;}
+ for(const p of rows){const r=document.createElement('tr'),t=cell(r,p.display_name),sub=document.createElement('span');sub.className='sub';sub.textContent=shortId(p.id);t.append(sub);cell(r,genderName(p.gender));cell(r,statusName(p.status));const a=cell(r,'');if(draft())button(a,'Sửa',()=>openEdit(p));else a.textContent='Đã khóa';body.append(r);}
+}
+function fillSelect(el,list,selected){
+ const first=document.createElement('option');first.value='';first.textContent='Chọn người';el.replaceChildren(first);
+ for(const p of list){const o=document.createElement('option');o.value=p.id;o.textContent=p.display_name+' ['+shortId(p.id)+']'+(p.status==='withdrawn'?' — rút lui':'');el.append(o);}
+ if(list.some(p=>p.id===selected))el.value=selected;
+}
+function selectPool(g,id){return state.participants.filter(p=>p.gender===g&&(p.status==='available'||p.id===id));}
+function renderRules(){
+ const body=$('rule-rows');body.replaceChildren();const male=$('rule-male').value,female=$('rule-female').value;
+ const names=new Map(state.participants.map(p=>[p.id,p.display_name+' ['+shortId(p.id)+']']));
+ if(draft()){fillSelect($('rule-male'),selectPool('male',male),male);fillSelect($('rule-female'),selectPool('female',female),female);}
+ if(!state.rules.length){empty(body,4,draft()?'Chưa có chỉ định.':'Không công bố mapping sau start.');return;}
+ for(const rule of state.rules){const r=document.createElement('tr');cell(r,names.get(rule.male_id)||'Không tồn tại');cell(r,names.get(rule.female_id)||'Không tồn tại');cell(r,rule.enabled?'Đang bật':'Đã tắt');const a=cell(r,'');
+ button(a,'Sửa',()=>{ruleDraftId=rule.id;$('rule-id').value=rule.id;$('rule-enabled').checked=rule.enabled;fillSelect($('rule-male'),selectPool('male',rule.male_id),rule.male_id);fillSelect($('rule-female'),selectPool('female',rule.female_id),rule.female_id);renderRuleConflict();});
+ if(rule.enabled)button(a,'Tắt',()=>{if(confirm('Tắt chỉ định này?'))void mutate('/admin/rules/'+rule.id,'PATCH',{male_id:rule.male_id,female_id:rule.female_id,enabled:false},'Đã tắt chỉ định.');});body.append(r);}
+}
+function renderRuleConflict(){
+ if(!state||!draft())return;const m=$('rule-male').value,f=$('rule-female').value,enabled=$('rule-enabled').checked;
+ const conflict=ruleConflict(state.rules,ruleDraftId,m,f,enabled),invalid=enabled&&(!state.participants.some(p=>p.id===m&&p.status==='available'&&p.gender==='male')||!state.participants.some(p=>p.id===f&&p.status==='available'&&p.gender==='female'));
+ $('rule-conflict').textContent=conflict?'Một trong hai người đã có chỉ định active.':m&&f&&invalid?'Người tham gia không còn khả dụng.':'';
+ $('rule-save').disabled=!canWrite()||!m||!f||conflict||invalid;
+}
+function renderResults(){
+ const body=$('result-rows'),history=state.snapshot.history;body.replaceChildren();if(!history.length){empty(body,4,'Chưa có cặp được xác nhận.');return;}
+ for(const p of history){const r=document.createElement('tr');cell(r,p.number);cell(r,p.male.name);cell(r,p.female.name);cell(r,new Date(p.confirmedAt).toLocaleString('vi-VN'));body.append(r);}
+}
+function showPreview(candidates){
+ if(!draft()||!canWrite())return;const next=buildPreview(candidates,state.participants);preview=next;$('preview').hidden=false;
+ $('preview-summary').textContent=next.rows.length+' dòng hợp lệ · '+next.errors.length+' lỗi · '+next.warnings.length+' cảnh báo trùng tên.';
+ for(const [id,items] of [['preview-errors',next.errors],['preview-warnings',next.warnings]])$(id).replaceChildren(...items.map(t=>{const p=document.createElement('p');p.textContent=t;return p;}));
+ const body=$('preview-rows');body.replaceChildren();for(const p of next.rows){const r=document.createElement('tr');cell(r,p.display_name);cell(r,genderName(p.gender));body.append(r);}controls();
+}
+function openEdit(p){if(!canWrite()||!draft())return;$('edit-id').value=p.id;$('edit-name').value=p.display_name;$('edit-gender').value=p.gender;$('edit-status').value=p.status;$('edit-error').textContent='';$('edit-dialog').showModal();}
+function leaveSession(message=''){
+ epoch++;sessionId=null;online=false;busy=false;refreshing=false;queued=false;
+ if(channel){supabase?.removeChannel(channel).catch(()=>{});channel=null;}clearPrivate();$('logout').hidden=true;$('login-panel').hidden=false;connection('Chưa đăng nhập');if(message)notice(message,true);
+}
+async function refresh(){
+ if(!sessionId)return;if(busy||refreshing){queued=true;return;}
+ const e=epoch;refreshing=true;controls();
+ try{const data=await pairingApi('/admin/state');if(e!==epoch)return;online=true;apply(data);$('login-panel').hidden=true;$('admin').hidden=false;$('logout').hidden=false;connection(channel?.state==='joined'?'Realtime đã kết nối':'API đã kết nối',true);}
+ catch(err){if(e!==epoch)return;online=false;connection('Mất đồng bộ');if(err.status===401||err.status===403){leaveSession(err.message);await supabase.auth.signOut({scope:'local'}).catch(()=>{});}else{notice(err.message,true);$('logout').hidden=false;}}
+ finally{if(e===epoch){refreshing=false;controls();if(queued){queued=false;queueMicrotask(refresh);}}}
+}
+async function mutate(path,method,body,message){
+ if(!canWrite())return false;const e=epoch;busy=true;controls();notice('');
+ try{const data=await pairingApi(path,{method,body});if(e!==epoch)return false;apply(data);notice(message);return true;}
+ catch(err){if(e!==epoch)return false;notice(err.message,true);if($('edit-dialog').open)$('edit-error').textContent=err.message;
+ if(err.status===401||err.status===403){leaveSession(err.message);await supabase.auth.signOut({scope:'local'}).catch(()=>{});}else if(err.status===409||err.status===503){online=false;queued=true;connection('Cần đồng bộ lại');}return false;}
+ finally{if(e===epoch){busy=false;controls();if(queued){queued=false;queueMicrotask(refresh);}}}
+}
+function connectSession(session){
+ if(!session){leaveSession();return;}if(sessionId===session.user.id)return;
+ leaveSession();sessionId=session.user.id;const e=epoch;$('logout').hidden=false;connection('Đang xác minh Host');void refresh();
+ channel=supabase.channel('admin-live-state').on('postgres_changes',{event:'UPDATE',schema:'public',table:'live_state',filter:'id=eq.1'},payload=>{if(e!==epoch)return;const v=payload.new?.version;if(!state||!Number.isSafeInteger(v)||v>state.version)void refresh();}).subscribe(status=>{
+ if(e!==epoch)return;if(status==='SUBSCRIBED'){connection('Đang đồng bộ');void refresh();}
+ else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){online=false;connection('Realtime gián đoạn');controls();if(document.visibilityState==='visible')void refresh();}
+ });
+}
+all('[data-tab]').forEach(b=>b.addEventListener('click',()=>{all('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));all('.tab-page').forEach(p=>p.hidden=p.id!=='tab-'+b.dataset.tab);}));
+$('login-form').addEventListener('submit',async e=>{e.preventDefault();if(!supabase)return;const btn=e.target.querySelector('button');btn.disabled=true;notice('');
+ try{const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error||!data.session)throw Error('Đăng nhập thất bại. Kiểm tra email và mật khẩu.');connectSession(data.session);}
+ catch(err){notice(err.message||'Đăng nhập thất bại.',true);}finally{$('password').value='';btn.disabled=false;}
+});
+$('logout').addEventListener('click',async()=>{if(!supabase||busy)return;leaveSession();try{const {error}=await supabase.auth.signOut();if(error)throw error;notice('Đã đăng xuất.');}catch{await supabase.auth.signOut({scope:'local'}).catch(()=>{});notice('Đã đóng phiên trên giao diện; chưa xác nhận logout từ server.',true);}});
+$('refresh').addEventListener('click',refresh);
+for(const id of ['search','gender-filter','status-filter'])$(id).addEventListener('input',()=>{if(state)renderRoster();});
+$('paste-form').addEventListener('submit',e=>{e.preventDefault();try{showPreview(pasteCandidates($('paste-names').value,$('paste-gender').value));}catch(err){resetPreview();notice(err.message,true);}});
+$('csv-form').addEventListener('submit',async e=>{e.preventDefault();const f=$('csv-file').files[0],token=epoch;if(!f)return;try{if(f.size>256*1024)throw Error('File vượt 256 KiB.');const input=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());if(token===epoch)showPreview(csvCandidates(input));}catch(err){if(token===epoch){resetPreview();notice(err.message,true);}}});
+$('csv-template').addEventListener('click',()=>download('mau-nguoi-tham-gia.csv','\uFEFFdisplay_name,gender\r\nNam demo,male\r\nNữ demo,female\r\n'));
+$('preview-clear').addEventListener('click',()=>{resetPreview();controls();});
+$('import-confirm').addEventListener('click',async()=>{if(!preview||preview.errors.length||!canWrite()||!draft())return;const batch=preview;if(batch.warnings.length&&!confirm('Có tên trùng. Nhập thành những người riêng biệt?'))return;
+ if(await mutate('/admin/participants/import','POST',{rows:batch.rows},'Đã nhập danh sách.')){resetPreview();$('paste-names').value='';$('csv-file').value='';controls();} // Failed request retains UUIDs for identical retry.
+});
+$('edit-cancel').addEventListener('click',()=>$('edit-dialog').close());
+$('edit-form').addEventListener('submit',async e=>{e.preventDefault();try{$('edit-error').textContent='';const body={display_name:validateName($('edit-name').value),gender:$('edit-gender').value,status:$('edit-status').value};if(await mutate('/admin/participants/'+$('edit-id').value,'PATCH',body,'Đã cập nhật người tham gia.'))$('edit-dialog').close();}catch(err){$('edit-error').textContent=err.message;}});
+for(const id of ['rule-male','rule-female','rule-enabled'])$(id).addEventListener('change',renderRuleConflict);
+$('rule-reset').addEventListener('click',()=>{clearRule();renderRules();});
+$('rule-form').addEventListener('submit',async e=>{e.preventDefault();if($('rule-save').disabled)return;const existing=Boolean($('rule-id').value),id=$('rule-id').value||ruleDraftId||crypto.randomUUID();ruleDraftId=id;const body={male_id:$('rule-male').value,female_id:$('rule-female').value,enabled:$('rule-enabled').checked};if(await mutate(existing?'/admin/rules/'+id:'/admin/rules',existing?'PATCH':'POST',existing?body:{id,...body},'Đã lưu chỉ định.')){clearRule();renderRules();controls();}});
+for(const id of ['consent','rules-disclosed','ack-remaining'])$(id).addEventListener('change',controls);
+$('start').addEventListener('click',()=>{if(!STAGE_LIVE_READY||$('start').disabled||!confirm('Bắt đầu sự kiện thật? Danh sách và chỉ định sẽ bị khóa.'))return;void mutate('/start','POST',{expected_version:state.version},'Đã bắt đầu sự kiện.');});
+$('complete').addEventListener('click',()=>{if(!STAGE_LIVE_READY||$('complete').disabled||!confirm('Kết thúc sự kiện thật? Không thể mở lại.'))return;void mutate('/complete','POST',{expected_version:state.version,acknowledge_remaining:$('ack-remaining').checked},'Đã kết thúc sự kiện.');});
+$('export').addEventListener('click',()=>{if(state?.snapshot.history.length)download('ket-qua-xom-ngheo.csv',historyCsv(state.snapshot.history));});
+window.addEventListener('online',()=>{if(sessionId)void refresh();});
+window.addEventListener('offline',()=>{online=false;connection('Ngoại tuyến');controls();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sessionId)void refresh();});
+setInterval(()=>{if(sessionId&&document.visibilityState==='visible'&&(!online||channel?.state!=='joined'))void refresh();},10000);
+if(!supabase){$('config-help').hidden=false;$('login-form').querySelector('button').disabled=true;connection('Thiếu cấu hình');}
+else{
+ supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>connectSession(session),0);});
+}
