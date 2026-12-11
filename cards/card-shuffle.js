@@ -6,26 +6,30 @@ const FLIGHT_MS = 850;
 const ease = 'cubic-bezier(.18,.76,.2,1)';
 const pose = (x=0,y=0,r=0,s=1) =>
   'translate(-50%,-50%) translate3d('+x+'px,'+y+'px,0) rotate('+r+'deg) scale('+s+')';
-const randomIndex = n => Math.floor(Math.random()*n);
+import { seededRandom } from '../services/live-state.js';
 
-function riffleOrder(left,right) {
+function riffleOrder(left,right,rng) {
+  const randomIndex=n=>Math.floor(rng()*n);
   const a=[...left], b=[...right], out=[];
   let side=randomIndex(2);
   while(a.length || b.length) {
     const source=(side===0?a:b).length?(side===0?a:b):(side===0?b:a);
-    const count=Math.min(source.length,Math.random()<.32?2:1);
+    const count=Math.min(source.length,rng()<.32?2:1);
     for(let i=0;i<count;i++) out.push(source.pop());
     side=1-side;
   }
   return out;
 }
 
-export async function playShuffle({stage, rosters, slots, counts, onPhase=()=>{}}) {
-  if(!motionEnabled() || document.hidden || !Element.prototype.animate) return;
+export async function playShuffle({stage, rosters, slots, counts, seed, externalSignal, onPhase=()=>{}}) {
+  if(!motionEnabled() || document.hidden || !Element.prototype.animate || externalSignal?.aborted) return;
+  const rng=Number.isInteger(seed)?seededRandom(seed):Math.random;
+  const randomIndex=n=>Math.floor(rng()*n);
   const abort=new AbortController(), signal=abort.signal;
   const nodes=[], animations=new Set(), timers=new Set(), decks=[];
   let flying=false;
   const stop=()=>abort.abort();
+  externalSignal?.addEventListener('abort',stop,{once:true});
   const check=()=>{if(signal.aborted) throw new Error('Shuffle interrupted');};
   const visibility=()=>{if(document.hidden) stop();};
   const scroll=()=>{if(flying) stop();};
@@ -81,6 +85,7 @@ export async function playShuffle({stage, rosters, slots, counts, onPhase=()=>{}
   async function riffle(deck) {
     if(deck.cards.length<2) return;
     const n=deck.cards.length;
+    const rng=deck.rng, randomIndex=n=>Math.floor(rng()*n);
     const cut=n===2?1:Math.max(1,Math.min(n-1,Math.floor(n/2)+randomIndex(3)-1));
     const left=deck.cards.slice(0,cut),right=deck.cards.slice(cut);
     await Promise.all([left,right].flatMap((packet,j)=>packet.map((card,i)=>{
@@ -88,7 +93,7 @@ export async function playShuffle({stage, rosters, slots, counts, onPhase=()=>{}
       return move(card,pose(side*deck.split+offset*1.15,offset*2,side*7.5),380,20+i);
     })));
     await wait(120);
-    const merged=riffleOrder(left,right);
+    const merged=riffleOrder(left,right,rng);
     await Promise.all(merged.map(async(card,i)=>{
       await wait(i*92);
       await move(card,pile(deck,i,n),300,100+i,left.includes(card)?-13:13);
@@ -119,7 +124,7 @@ export async function playShuffle({stage, rosters, slots, counts, onPhase=()=>{}
       if(width<32||height<50) throw new Error('Shuffle area unavailable');
       // Responsive sizing: split packets remain centered and clear of panel edges.
       const size=Math.min(96,width*.30,height*.48/1.5);
-      const deck={cards:[],split:width*.215,slot:slots[i]};
+      const deck={cards:[],split:width*.215,slot:slots[i],rng:Number.isInteger(seed)?seededRandom((seed^(i?0x9e3779b9:0x85ebca6b))>>>0):Math.random};
       const n=Math.max(1,Math.min(6,counts[i]));
       for(let k=0;k<n;k++){
         const card=makeCard(slots[i]);
@@ -155,7 +160,7 @@ export async function playShuffle({stage, rosters, slots, counts, onPhase=()=>{}
   } catch(error) {
     if(!signal.aborted) console.warn('Shuffle visual fallback:',error);
   } finally {
-    stop();clearTimeout(timeout);timers.forEach(clearTimeout);
+    stop();externalSignal?.removeEventListener('abort',stop);clearTimeout(timeout);timers.forEach(clearTimeout);
     animations.forEach(a=>a.cancel());nodes.reverse().forEach(n=>n.remove());
     unsubscribe();window.removeEventListener('resize',stop);window.removeEventListener('scroll',scroll,true);
     document.removeEventListener('visibilitychange',visibility);
