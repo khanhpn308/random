@@ -4,12 +4,28 @@
   background:linear-gradient(145deg,#282e25f5,#171b18f5);border:1px solid #b69a5f55;}
 .shuffle-area {position:absolute;inset:8px;overflow:hidden;}
 .shuffle-card {position:absolute;left:50%;top:50%;transform-origin:center;pointer-events:none;
-  will-change:transform;user-select:none;}
+  will-change:transform;user-select:none;container-type:inline-size;}
 .shuffle-card .face {transform:none;backface-visibility:visible;gap:3px;border-radius:6px;
   box-shadow:inset 0 0 0 3px #111811,inset 0 0 0 4px #998453,0 5px 10px #0008;}
 .shuffle-card .crest {width:82%;max-width:none;}
-.shuffle-card .kicker {font-size:5px;letter-spacing:.2px;top:8px;}
-.shuffle-card .classify {font-size:6px;letter-spacing:.5px;}
+/* Keep the miniature deck typography independent from the mobile stage-card rules.
+   Container units scale labels with each simulated card instead of the viewport. */
+.shuffle-deck .shuffle-card .kicker,
+.shuffle-mobile .shuffle-card .kicker,
+.shuffle-flight .kicker {
+  font-size:5px;font-size:clamp(3px,5cqw,5px);
+  letter-spacing:.2px;letter-spacing:.25cqw;
+  line-height:1;white-space:nowrap;
+  top:8px;top:8cqw;
+  max-width:calc(100% - 16px);
+}
+.shuffle-deck .shuffle-card .classify,
+.shuffle-mobile .shuffle-card .classify,
+.shuffle-flight .classify {
+  font-size:6px;font-size:clamp(4px,6cqw,6px);
+  letter-spacing:.5px;letter-spacing:.5cqw;
+  line-height:1;white-space:nowrap;
+}
 .shuffle-card .corner {width:8px;height:8px;}
 .shuffle-card .tl,.shuffle-card .tr {top:5px;}
 .shuffle-card .bl,.shuffle-card .br {bottom:5px;}
