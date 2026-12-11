@@ -122,11 +122,11 @@ Projection cập nhật cùng transaction với private tables, version tăng đ
 
 ## 4. Quy tắc nghiệp vụ và transaction
 
-Tất cả write RPC (import, rule changes, start, draw, reveal, confirm, complete) khóa cùng events row bằng SELECT ... FOR UPDATE trước khi kiểm tra trạng thái. Server xác thực quyền admin trong từng RPC; không dựa vào role do request tự khai. Dùng constraints là lớp bảo vệ thứ hai. Một RPC = một DB transaction, không chia draw thành nhiều REST update.
+Tất cả write RPC (import, participant delete, rule changes, start, draw, reveal, confirm, complete) khóa cùng events row bằng SELECT ... FOR UPDATE trước khi kiểm tra trạng thái. Server xác thực quyền admin trong từng RPC; không dựa vào role do request tự khai. Dùng constraints là lớp bảo vệ thứ hai. Một RPC = một DB transaction, không chia draw thành nhiều REST update.
 
 ### 4.1 Chuẩn bị
 
-- Draft: thêm/sửa/withdraw người, thêm/sửa/tắt rule. Không xóa dữ liệu đã dùng; đổi gender phải validate hoặc gỡ rule liên quan rõ ràng.
+- Draft: thêm/sửa/withdraw/xóa người, thêm/sửa/tắt rule. Nút Xóa cạnh từng người chỉ hoạt động trong draft; DELETE participant xóa người và mọi pairing_rules liên quan trong cùng transaction, có expected_version và xác nhận Host. Không xóa người sau khi start; đổi gender phải validate hoặc gỡ rule liên quan rõ ràng.
 - Start: ít nhất một nam và một nữ active, mọi rule active hợp lệ và duy nhất; Admin xem preview số lượng, người dư dự kiến, thể lệ. Đóng băng danh sách và rules khi active; không thêm/sửa/withdraw giữa sự kiện trong scope này. Nếu có sự cố dữ liệu, khóa draw và báo Admin, không âm thầm sửa rule.
 - Thể lệ công bố trước khi start: ghép ngẫu nhiên kết hợp cặp chỉ định; nữ đã được chỉ định được giữ chỗ. Không công bố mapping trước lượt.
 
@@ -228,6 +228,7 @@ Một Supabase Edge Function pairing, route logic dưới /functions/v1/pairing 
 | GET | /admin/state | draft participants/rules, event status, public snapshot; sau start không raw pending identity |
 | POST | /admin/participants/import | Batch UUID ổn định + tên/gender; atomic, draft |
 | PATCH | /admin/participants/:id | Sửa/withdraw, draft |
+| DELETE | /admin/participants/:id | expected_version; xóa người và chỉ định liên quan, draft בלבד |
 | POST | /admin/rules | Tạo/enable/update, draft |
 | PATCH | /admin/rules/:id | Sửa/tắt, draft |
 | POST | /admin/reset | expected_version + confirmation="RESET"; chỉ reset sự kiện test đã completed |
@@ -312,7 +313,7 @@ Tham chiếu chính thức (kiểm tra lại khi implement):
 - [ ] Security: anon/authenticated non-admin không thể mutate, call RPC, đọc raw participants/pairs/rules, subscribe private data; Host mới thực hiện command; JWT giả/hết hạn từ chối; secrets không có trong build/repo. Inspect network/Realtime/DOM trước khi mở từng thẻ: không thấy identity thẻ chưa mở hay rule mapping, roster không đánh dấu reserved. Test XSS/CSV injection.
 - [ ] Full Realtime C: Host desktop + Viewer mobile và desktop cùng nhìn 2 riffle pass, flight, face-down, mở nam trước/nữ trước/both, one then both, xác nhận/lịch sử. Hai thẻ mở cùng tick nếu both; không tự flip. Đo skew trên mạng ổn định; test 150 kết nối hoặc mức thực tế đã được duyệt, theo giới hạn provider; không tuyên bố capacity PASS nếu chưa đo.
 - [ ] Recovery: late join từng phase, refresh khi shuffle/face-down/one opened/both opened/confirmed, socket reconnect, dropped/out-of-order/duplicate update, mất response draw, tab hidden/resize/motion off/renderer error, Host mất mạng trước confirm; cùng kết quả, không replay round cũ, không trùng history. Fallback polling chỉ degraded.
-- [ ] Admin: email/password, CSV UTF-8 BOM/quoted/malformed/duplicate/retry, preview, draft edit/withdraw, validation rule, start freeze, complete guard, export. Reset chỉ nhận Host, completed, expected_version đúng và confirmation=RESET; reject active/stale/non-Host; rollback atomically; giữ Host/schema; không reset production. Viewer CTA disabled và không gửi command.
+- [ ] Admin: email/password, CSV UTF-8 BOM/quoted/malformed/duplicate/retry, preview, draft edit/withdraw/delete (delete removes related rules atomically), validation rule, start freeze, complete guard, export. Reset chỉ nhận Host, completed, expected_version đúng và confirmation=RESET; reject active/stale/non-Host; rollback atomically; giữ Host/schema; không reset production. Viewer CTA disabled và không gửi command.
 - [ ] UI regression: giữ toàn bộ UI_SPEC đã duyệt (320/360/390/768/1366/1920 px, click/tap/keyboard, không tràn ngang, card dimensions, motion timings, logo 1..20->1). Kiểm tra fallback khi không WebGPU (VGPU chưa tích hợp), screenshot browser thật desktop/mobile.
 - [ ] Deployment: npm install/build, dist có cả hai page, không lỗi asset 404/JS, Edge endpoints hoạt động, DB advisors, Auth/RLS checks, Supabase quotas/Realtime và Vercel deployment thật; smoke test trên URL production với môi trường test trước khi nhập dữ liệu thật.
 

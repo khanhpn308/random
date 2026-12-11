@@ -70,7 +70,7 @@ function routePath(path) {
   }
   return null;
 }
-function resolveRoute(path) {
+function resolveRoute(path,method) {
   const routes = {
     "/time":["GET","time"],"/admin/state":["GET","admin_state"],
     "/admin/participants/import":["POST","import"],"/admin/rules":["POST","rule_create"],"/admin/reset":["POST","reset"],
@@ -79,7 +79,10 @@ function resolveRoute(path) {
   };
   if (path && own(routes,path)) return {method:routes[path][0],action:routes[path][1]};
   const m = path?.match(/^\/admin\/(participants|rules)\/([^/]+)$/);
-  if (m) return {method:"PATCH",action:m[1]==="participants"?"participant_patch":"rule_patch",id:m[2]};
+  if (m && m[1]==="participants" && method==="DELETE")
+    return {method:"DELETE",action:"participant_delete",id:m[2]};
+  if (m && method==="PATCH")
+    return {method:"PATCH",action:m[1]==="participants"?"participant_patch":"rule_patch",id:m[2]};
   return null;
 }
 async function readBody(req) {
@@ -134,6 +137,9 @@ function rpcCommand(route, body, actor) {
         p_gender:own(body,"gender")?gender(body.gender):null,
         p_status:own(body,"status")?body.status:null}];
     }
+    case "participant_delete":
+      fields(body,["expected_version"]);
+      return ["pairing_delete_participant",{...a,p_id:uuid(route.id),p_expected_version:version(body.expected_version)}];
     case "rule_create":
     case "rule_patch": {
       // PATCH requires the full rule tuple. No non-atomic read/merge/write.
@@ -233,11 +239,12 @@ function makeHandler({env,fetcher=fetch,now=()=>Date.now()}) {
     if (origin) {
       headers.set("Access-Control-Allow-Origin",origin);
       headers.set("Access-Control-Allow-Headers","authorization, apikey, content-type, x-client-info");
-      headers.set("Access-Control-Allow-Methods","GET, POST, PATCH, OPTIONS");
+      headers.set("Access-Control-Allow-Methods","GET, POST, PATCH, DELETE, OPTIONS");
       headers.set("Access-Control-Max-Age","600");
     }
     try {
-      const route=resolveRoute(routePath(new URL(req.url).pathname));
+      const requestedMethod=req.method==="OPTIONS"?(req.headers.get("access-control-request-method") || ""):req.method;
+      const route=resolveRoute(routePath(new URL(req.url).pathname),requestedMethod);
       if (!route) throw new ApiError(404,"NOT_FOUND");
       if (req.method==="OPTIONS") {
         const intended=req.headers.get("access-control-request-method");

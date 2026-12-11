@@ -10,7 +10,7 @@ let state=null,preview=null,busy=false,online=false,channel=null,epoch=0,session
 function notice(message,error=false){const e=$('notice');e.textContent=message;e.dataset.error=String(error);e.hidden=!message;}
 function connection(text,ok=false){$('connection').textContent=text;$('connection').dataset.ok=String(ok);}
 function cell(row,text){const td=document.createElement('td');td.textContent=String(text??'');row.append(td);return td;}
-function button(td,label,handler){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.onclick=handler;b.disabled=busy||!online;td.append(b);}
+function button(td,label,handler,variant='secondary'){const b=document.createElement('button');b.type='button';b.className=variant;b.textContent=label;b.onclick=handler;b.disabled=busy||!online;td.append(b);}
 function empty(body,cols,message){const r=document.createElement('tr'),td=cell(r,message);td.colSpan=cols;td.className='empty';body.replaceChildren(r);}
 const genderName=g=>g==='male'?'Nam':'Nữ';
 const statusName=s=>({draft:'CHUẨN BỊ',active:'ĐANG DIỄN RA',completed:'HOÀN TẤT',available:'Chờ ghép',withdrawn:'Đã rút lui',matched:'Đã ghép'})[s]||s;
@@ -71,7 +71,7 @@ function renderRoster(){
  const q=$('search').value.trim().toLocaleLowerCase('vi'),g=$('gender-filter').value,st=draft()?$('status-filter').value:'all';
  const rows=list.filter(p=>(g==='all'||p.gender===g)&&(st==='all'||p.status===st)&&(!q||p.display_name.toLocaleLowerCase('vi').includes(q)||p.id.includes(q)));
  body.replaceChildren();if(!rows.length){empty(body,4,'Không có người phù hợp.');return;}
- for(const p of rows){const r=document.createElement('tr'),t=cell(r,p.display_name),sub=document.createElement('span');sub.className='sub';sub.textContent=shortId(p.id);t.append(sub);cell(r,genderName(p.gender));cell(r,statusName(p.status));const a=cell(r,'');if(draft())button(a,'Sửa',()=>openEdit(p));else a.textContent='Đã khóa';body.append(r);}
+ for(const p of rows){const r=document.createElement('tr'),t=cell(r,p.display_name),sub=document.createElement('span');sub.className='sub';sub.textContent=shortId(p.id);t.append(sub);cell(r,genderName(p.gender));cell(r,statusName(p.status));const a=cell(r,'');if(draft()){button(a,'Sửa',()=>openEdit(p));button(a,'Xóa',()=>deleteParticipant(p),'danger');}else a.textContent='Đã khóa';body.append(r);}
 }
 function fillSelect(el,list,selected){
  const first=document.createElement('option');first.value='';first.textContent='Chọn người';el.replaceChildren(first);
@@ -105,6 +105,13 @@ function showPreview(candidates){
  const body=$('preview-rows');body.replaceChildren();for(const p of next.rows){const r=document.createElement('tr');cell(r,p.display_name);cell(r,genderName(p.gender));body.append(r);}controls();
 }
 function openEdit(p){if(!canWrite()||!draft())return;$('edit-id').value=p.id;$('edit-name').value=p.display_name;$('edit-gender').value=p.gender;$('edit-status').value=p.status;$('edit-error').textContent='';$('edit-dialog').showModal();}
+async function deleteParticipant(p){
+ if(!canWrite()||!draft())return;
+ const linkedRules=state.rules.filter(rule=>rule.male_id===p.id||rule.female_id===p.id).length;
+ const extra=linkedRules?`\n${linkedRules} chỉ định liên quan cũng sẽ bị xóa.`:'';
+ if(!confirm(`Xóa ${p.display_name} khỏi danh sách?${extra}\nKhông thể hoàn tác.`))return;
+ await mutate('/admin/participants/'+p.id,'DELETE',{expected_version:state.version},`Đã xóa ${p.display_name}${linkedRules?' và '+linkedRules+' chỉ định liên quan':''}.`);
+}
 function leaveSession(message=''){
  epoch++;sessionId=null;online=false;busy=false;refreshing=false;queued=false;
  if(channel){supabase?.removeChannel(channel).catch(()=>{});channel=null;}clearPrivate();$('logout').hidden=true;$('login-panel').hidden=false;connection('Chưa đăng nhập');if(message)notice(message,true);
