@@ -1,4 +1,5 @@
--- GHÉP ĐÔI XÓM NGHÈO — controlled reset for completed TEST events only.
+-- GHÉP ĐÔI XÓM NGHÈO — controlled reset for a completed event after Host attests it is test data.
+-- The API cannot infer test/production environment; confirmation is an explicit Host responsibility.
 -- This migration creates the reset capability; it does NOT execute a reset.
 -- Host identity is verified by the Edge Function and rechecked by private.lock_host().
 -- The transaction-local GUC is set only by public.pairing_reset().
