@@ -228,7 +228,7 @@ Một Supabase Edge Function pairing, route logic dưới /functions/v1/pairing 
 | GET | /admin/state | draft participants/rules, event status, public snapshot; sau start không raw pending identity |
 | POST | /admin/participants/import | Batch UUID ổn định + tên/gender; atomic, draft |
 | PATCH | /admin/participants/:id | Sửa/withdraw, draft |
-| DELETE | /admin/participants/:id | expected_version; xóa người và chỉ định liên quan, draft בלבד |
+| DELETE | /admin/participants/:id | expected_version; xóa người và chỉ định liên quan, chỉ ở draft |
 | POST | /admin/rules | Tạo/enable/update, draft |
 | PATCH | /admin/rules/:id | Sửa/tắt, draft |
 | POST | /admin/reset | expected_version + confirmation="RESET"; chỉ reset sự kiện test ở draft/completed, không active |
