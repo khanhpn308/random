@@ -43,10 +43,10 @@ export function createLiveConnection({hostRequested,onSnapshot,onConnection}){
   const delay=retryMs+Math.floor(Math.random()*500);retryMs=Math.min(10000,retryMs*1.5);
   retry=setTimeout(()=>{if(!joined&&!channel)subscribe();void refresh();},delay);
  }
- async function refresh({reclock=false}={}){
+ async function refresh({reclock=false,preserveReady=false}={}){
   if(!supabase||closed||!navigator.onLine||document.visibilityState!=='visible')return;
   if(refreshing){queued=true;return;}
-  refreshing=true;hydrated=false;host=false;report();
+  refreshing=true;if(!preserveReady){hydrated=false;host=false;report();}
   const g=generation,a=authRevision;
   try{
    const [s,c,h]=await Promise.all([readSnapshot(),(!clock||reclock)?readClock():Promise.resolve(clock),verifyHost()]);
@@ -90,7 +90,11 @@ export function createLiveConnection({hostRequested,onSnapshot,onConnection}){
   // Focus events are frequent and do not imply a lost Realtime session.
   // Rehydrate only after a network/visibility transition or when unhealthy.
   if(refreshing)return;
-  if(!force&&joined&&hydrated&&clock){report();return;}
+  if(joined&&hydrated&&clock){
+   if(force)void refresh({preserveReady:true});
+   else report();
+   return;
+  }
   void refresh({reclock:!clock});
  }
  function start(){
