@@ -6,7 +6,7 @@ import {validateName,csvCandidates,pasteCandidates,buildPreview,ruleConflict,his
 const STAGE_LIVE_READY=true;
 const $=id=>document.getElementById(id);
 const all=s=>[...document.querySelectorAll(s)];
-let state=null,preview=null,busy=false,online=false,channel=null,epoch=0,sessionId=null,refreshing=false,queued=false,ruleDraftId=null;
+let state=null,pendingImport=null,busy=false,online=false,channel=null,epoch=0,sessionId=null,refreshing=false,queued=false,ruleDraftId=null;
 function notice(message,error=false){const e=$('notice');e.textContent=message;e.dataset.error=String(error);e.hidden=!message;}
 function connection(text,ok=false){$('connection').textContent=text;$('connection').dataset.ok=String(ok);}
 function cell(row,text){const td=document.createElement('td');td.textContent=String(text??'');row.append(td);return td;}
@@ -17,10 +17,10 @@ const statusName=s=>({draft:'CHUẨN BỊ',active:'ĐANG DIỄN RA',completed:'H
 const draft=()=>state?.snapshot.eventStatus==='draft';
 const canWrite=()=>Boolean(state&&online&&!busy&&!refreshing);
 const shortId=id=>id.slice(0,8);
-function resetPreview(){preview=null;$('preview').hidden=true;for(const id of ['preview-rows','preview-errors','preview-warnings'])$(id).replaceChildren();}
+function clearPendingImport(){pendingImport=null;}
 function clearRule(){ruleDraftId=null;$('rule-id').value='';$('rule-enabled').checked=true;$('rule-male').value='';$('rule-female').value='';renderRuleConflict();}
 function clearPrivate(){
- state=null;resetPreview();clearRule();for(const id of ['paste-names','csv-file','search','edit-name','edit-id'])$(id).value='';
+ state=null;clearPendingImport();clearRule();for(const id of ['paste-names','csv-file','search','edit-name','edit-id'])$(id).value='';
  if($('edit-dialog').open)$('edit-dialog').close();
  if($('reset-dialog').open)$('reset-dialog').close();$('reset-phrase').value='';$('reset-ack').checked=false;
  for(const id of ['roster-rows','rule-rows','result-rows','rule-male','rule-female'])$(id).replaceChildren();
@@ -35,8 +35,8 @@ function apply(data){
  const previousStatus=state?.snapshot.eventStatus;
  const changed=!state||data.version!==state.version;
  state={snapshot:data.snapshot,version:data.version,participants:data.participants||[],rules:data.rules||[]};
- if(draft()&&previousStatus&&previousStatus!=='draft'){clearRule();resetPreview();$('search').value='';$('gender-filter').value='all';$('status-filter').value='all';}
- if(!draft()){resetPreview();clearRule();$('paste-names').value='';$('csv-file').value='';if($('edit-dialog').open)$('edit-dialog').close();}
+ if(draft()&&previousStatus&&previousStatus!=='draft'){clearRule();clearPendingImport();$('search').value='';$('gender-filter').value='all';$('status-filter').value='all';}
+ if(!draft()){clearPendingImport();clearRule();$('paste-names').value='';$('csv-file').value='';if($('edit-dialog').open)$('edit-dialog').close();}
  if(changed)render();else controls();
 }
 function validRules(){
@@ -58,7 +58,8 @@ function controls(){
  if(!state)return;
  const w=canWrite(),d=draft(),s=state.snapshot,c=counts(state);
  for(const el of all('#import-area button,#import-area input,#import-area select,#import-area textarea,#rule-form button,#rule-form input,#rule-form select'))el.disabled=!w||!d;
- $('import-confirm').disabled=!w||!d||!preview||preview.errors.length>0||!preview.rows.length;
+ $('paste-save').disabled=!w||!d||!$('paste-names').value.trim();
+  $('csv-save').disabled=!w||!d||!$('csv-file').files.length;
  $('start').disabled=!STAGE_LIVE_READY||!w||!d||!c.m||!c.f||!validRules()||!$('consent').checked||!$('rules-disclosed').checked;
  $('start-lock').hidden=STAGE_LIVE_READY;
  $('complete').disabled=!STAGE_LIVE_READY||!w||s.eventStatus!=='active'||s.round?.status==='pending'||((c.m+c.f)>0&&!$('ack-remaining').checked);
@@ -101,11 +102,21 @@ function renderResults(){
  const body=$('result-rows'),history=state.snapshot.history;body.replaceChildren();if(!history.length){empty(body,4,'Chưa có cặp được xác nhận.');return;}
  for(const p of history){const r=document.createElement('tr');cell(r,p.number);cell(r,p.male.name);cell(r,p.female.name);cell(r,new Date(p.confirmedAt).toLocaleString('vi-VN'));body.append(r);}
 }
-function showPreview(candidates){
- if(!draft()||!canWrite())return;const next=buildPreview(candidates,state.participants);preview=next;$('preview').hidden=false;
- $('preview-summary').textContent=next.rows.length+' dòng hợp lệ · '+next.errors.length+' lỗi · '+next.warnings.length+' cảnh báo trùng tên.';
- for(const [id,items] of [['preview-errors',next.errors],['preview-warnings',next.warnings]])$(id).replaceChildren(...items.map(t=>{const p=document.createElement('p');p.textContent=t;return p;}));
- const body=$('preview-rows');body.replaceChildren();for(const p of next.rows){const r=document.createElement('tr');cell(r,p.display_name);cell(r,genderName(p.gender));body.append(r);}controls();
+async function saveImport(candidates,sourceKey,clearForm){
+ if(!draft()||!canWrite())return;
+ try{
+  if(!pendingImport||pendingImport.sourceKey!==sourceKey){
+   const next=buildPreview(candidates,state.participants);
+   if(next.errors.length)throw Error(next.errors.join(' '));
+   if(!next.rows.length)throw Error('Không có tên hợp lệ để lưu.');
+   pendingImport={sourceKey,rows:next.rows,warnings:next.warnings};
+  }
+  const batch=pendingImport,duplicates=batch.warnings.length;
+  const message='Đã lưu '+batch.rows.length+' người vào database.'+(duplicates?' Có '+duplicates+' tên trùng; mỗi người vẫn được lưu với ID riêng.':'');
+  if(await mutate('/admin/participants/import','POST',{rows:batch.rows},message)){
+   pendingImport=null;clearForm();controls();
+  }
+ }catch(err){notice(err.message,true);}
 }
 function openEdit(p){if(!canWrite()||!draft())return;$('edit-id').value=p.id;$('edit-name').value=p.display_name;$('edit-gender').value=p.gender;$('edit-status').value=p.status;$('edit-error').textContent='';$('edit-dialog').showModal();}
 async function deleteParticipant(p){
@@ -150,13 +161,23 @@ $('login-form').addEventListener('submit',async e=>{e.preventDefault();if(!supab
 $('logout').addEventListener('click',async()=>{if(!supabase||busy)return;leaveSession();try{const {error}=await supabase.auth.signOut();if(error)throw error;notice('Đã đăng xuất.');}catch{await supabase.auth.signOut({scope:'local'}).catch(()=>{});notice('Đã đóng phiên trên giao diện; chưa xác nhận logout từ server.',true);}});
 $('refresh').addEventListener('click',refresh);
 for(const id of ['search','gender-filter','status-filter'])$(id).addEventListener('input',()=>{if(state)renderRoster();});
-$('paste-form').addEventListener('submit',e=>{e.preventDefault();try{showPreview(pasteCandidates($('paste-names').value,$('paste-gender').value));}catch(err){resetPreview();notice(err.message,true);}});
-$('csv-form').addEventListener('submit',async e=>{e.preventDefault();const f=$('csv-file').files[0],token=epoch;if(!f)return;try{if(f.size>256*1024)throw Error('File vượt 256 KiB.');const input=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());if(token===epoch)showPreview(csvCandidates(input));}catch(err){if(token===epoch){resetPreview();notice(err.message,true);}}});
-$('csv-template').addEventListener('click',()=>download('mau-nguoi-tham-gia.csv','\uFEFFdisplay_name,gender\r\nNam demo,male\r\nNữ demo,female\r\n'));
-$('preview-clear').addEventListener('click',()=>{resetPreview();controls();});
-$('import-confirm').addEventListener('click',async()=>{if(!preview||preview.errors.length||!canWrite()||!draft())return;const batch=preview;if(batch.warnings.length&&!confirm('Có tên trùng. Nhập thành những người riêng biệt?'))return;
- if(await mutate('/admin/participants/import','POST',{rows:batch.rows},'Đã nhập danh sách.')){resetPreview();$('paste-names').value='';$('csv-file').value='';controls();} // Failed request retains UUIDs for identical retry.
+$('paste-form').addEventListener('submit',async e=>{
+ e.preventDefault();const gender=$('paste-gender').value,raw=$('paste-names').value;
+ await saveImport(pasteCandidates(raw,gender),'paste:'+gender+':'+raw,()=>{$('paste-names').value='';});
 });
+$('csv-form').addEventListener('submit',async e=>{
+ e.preventDefault();const f=$('csv-file').files[0],token=epoch;if(!f)return;
+ try{
+  if(f.size>256*1024)throw Error('File vượt 256 KiB.');
+  const input=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+  if(token!==epoch)return;
+  await saveImport(csvCandidates(input),'csv:'+input,()=>{$('csv-file').value='';});
+ }catch(err){if(token===epoch)notice(err.message,true);}
+});
+$('paste-names').addEventListener('input',controls);
+$('paste-gender').addEventListener('change',controls);
+$('csv-file').addEventListener('change',controls);
+$('csv-template').addEventListener('click',()=>download('mau-nguoi-tham-gia.csv','\uFEFFdisplay_name,gender\r\nNam demo,male\r\nNữ demo,female\r\n'));
 $('edit-cancel').addEventListener('click',()=>$('edit-dialog').close());
 $('edit-form').addEventListener('submit',async e=>{e.preventDefault();try{$('edit-error').textContent='';const body={display_name:validateName($('edit-name').value),gender:$('edit-gender').value,status:$('edit-status').value};if(await mutate('/admin/participants/'+$('edit-id').value,'PATCH',body,'Đã cập nhật người tham gia.'))$('edit-dialog').close();}catch(err){$('edit-error').textContent=err.message;}});
 for(const id of ['rule-male','rule-female','rule-enabled'])$(id).addEventListener('change',renderRuleConflict);
@@ -168,7 +189,7 @@ $('complete').addEventListener('click',()=>{if(!STAGE_LIVE_READY||$('complete').
 $('reset-open').addEventListener('click',()=>{if($('reset-open').disabled||!state||!['draft','completed'].includes(state.snapshot.eventStatus))return;$('reset-phrase').value='';$('reset-ack').checked=false;controls();$('reset-dialog').showModal();});
 $('reset-cancel').addEventListener('click',()=>$('reset-dialog').close());
 $('reset-phrase').addEventListener('input',controls);$('reset-ack').addEventListener('change',controls);
-$('reset-form').addEventListener('submit',async e=>{e.preventDefault();if($('reset-confirm').disabled||!state||!['draft','completed'].includes(state.snapshot.eventStatus))return;const ok=await mutate('/admin/reset','POST',{expected_version:state.version,confirmation:'RESET'},'Đã xóa trắng danh sách nam/nữ, chỉ định và lịch sử test.');if(ok){$('reset-dialog').close();$('reset-phrase').value='';$('reset-ack').checked=false;clearRule();resetPreview();$('paste-names').value='';$('csv-file').value='';$('search').value='';$('gender-filter').value='all';$('status-filter').value='all';renderRoster();renderRules();controls();}});
+$('reset-form').addEventListener('submit',async e=>{e.preventDefault();if($('reset-confirm').disabled||!state||!['draft','completed'].includes(state.snapshot.eventStatus))return;const ok=await mutate('/admin/reset','POST',{expected_version:state.version,confirmation:'RESET'},'Đã xóa trắng danh sách nam/nữ, chỉ định và lịch sử test.');if(ok){$('reset-dialog').close();$('reset-phrase').value='';$('reset-ack').checked=false;clearRule();clearPendingImport();$('paste-names').value='';$('csv-file').value='';$('search').value='';$('gender-filter').value='all';$('status-filter').value='all';renderRoster();renderRules();controls();}});
 $('export').addEventListener('click',()=>{if(state?.snapshot.history.length)download('ket-qua-xom-ngheo.csv',historyCsv(state.snapshot.history));});
 window.addEventListener('online',()=>{if(sessionId)void refresh();});
 window.addEventListener('offline',()=>{online=false;connection('Ngoại tuyến');controls();});

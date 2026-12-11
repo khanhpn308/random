@@ -192,3 +192,11 @@ Một lần bấm nút RÚT THẺ GHÉP ĐÔI, một kết quả từ `drawPair(
 Đọc repo và spec → tạo 3 cặp ảnh nền + preview → dựng HTML/CSS responsive với mock data → tích hợp GSAP/VGPU → chạy checklist → bàn giao commit và ảnh chụp trình duyệt. Có thể làm khung UI trong lúc chưa duyệt asset, nhưng chỉ polish concept được chọn. Không cần thêm tài liệu ngoài spec, README và báo cáo ngắn cuối lượt.
 
 Bàn giao: danh sách file thay đổi, lệnh chạy, ảnh desktop/mobile, kết quả checklist (PASS/FAIL/NOT TESTED), các thiếu sót thực tế. Không tự deploy hoặc mở rộng phạm vi nếu chưa được yêu cầu.
+
+
+## 10. Admin UI — nhập danh sách trực tiếp
+
+- Trong tab Danh sách, Host chọn pool Nam/Nữ, nhập hoặc dán mỗi tên trên một dòng, sau đó nhấn **Lưu danh sách** để ghi trực tiếp vào database. Không có bước Xem trước hoặc nút xác nhận nhập trung gian.
+- Import CSV cũng parse và validate ở client rồi gửi trực tiếp lên API khi nhấn **Lưu CSV vào database**; giữ giới hạn UTF-8, hai cột `display_name,gender`, tối đa 500 dòng và 256 KiB.
+- Validation lỗi phải chặn toàn bộ batch và báo rõ lỗi; không nhập một phần. Tên trùng được phép, mỗi người có ID riêng; thông báo số tên trùng sau khi lưu, không yêu cầu xác nhận thêm.
+- Giữ các thao tác Sửa và Xóa từng người hiện có; chỉ Host được nhập/sửa/xóa và chỉ khi sự kiện ở trạng thái draft. Không thay đổi API/backend contract hoặc giao diện sân khấu Viewer/Host.
