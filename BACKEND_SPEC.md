@@ -57,7 +57,7 @@ Một sự kiện duy nhất, giữ bảng events singleton để khóa transact
 | started_at | timestamptz NULL | Bắt đầu |
 | ended_at | timestamptz NULL | Kết thúc |
 
-Không có endpoint tạo event thứ hai. Không cho quay lại draft sau khi start; không xóa lịch sử/reset production.
+Không có endpoint tạo event thứ hai. Không cho quay lại draft sau khi start, ngoại trừ reset test có kiểm soát sau khi completed; không xóa lịch sử/reset production.
 
 ### 3.2 private.participants
 
