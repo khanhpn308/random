@@ -69,7 +69,7 @@ Edge Function `pairing` kết nối 9 RPC server-only theo [BACKEND_SPEC.md](BAC
 
 Trang riêng `/admin.html`, không đổi sân khấu. Sao chép `.env.example` sang `.env.local`, lấy publishable key từ Dashboard Settings → API Keys, chạy `npm install`, `npm run test:admin`, `npm run dev`, mở `http://localhost:5173/admin.html`. Build multi-page: `npm run build`, `npm run preview` rồi mở `/admin.html`.
 
-SDK `@supabase/supabase-js` pin 2.109.0. Tạo và commit package-lock.json khi chạy npm install trong môi trường có Internet; chưa xác minh build trong môi trường hiện tại. Không dùng service_role/secret trong Vite. Login dùng tài khoản Host đã tạo. Start/Complete đã nối API nhưng khóa bằng STAGE_LIVE_READY=false cho đến khi nghiệm thu trình duyệt và Realtime live; không start production từ demo. Link Host/Viewer trỏ vào sân khấu live. Khi có origin Vercel chính thức, cấu hình PAIRING_ALLOWED_ORIGINS trên Edge Function và hai biến VITE_ trên Vercel.
+SDK `@supabase/supabase-js` pin 2.109.0. Tạo và commit package-lock.json khi chạy npm install trong môi trường có Internet; chưa xác minh build trong môi trường hiện tại. Không dùng service_role/secret trong Vite. Login dùng tài khoản Host đã tạo. Start/Complete đã nối API và hiện được mở khóa theo yêu cầu chủ sở hữu (`STAGE_LIVE_READY=true`). Đây là mở khóa điều khiển, không phải xác nhận nghiệm thu Realtime end-to-end; không start production trước khi kiểm tra Host/Viewer và đồng bộ trên thiết bị thật. Link Host/Viewer trỏ vào sân khấu live. Khi có origin Vercel chính thức, cấu hình PAIRING_ALLOWED_ORIGINS trên Edge Function và hai biến VITE_ trên Vercel.
 
 ## Frontend — Realtime C
 
@@ -91,4 +91,4 @@ npm run build
 npm run dev
 ```
 
-Trước khi mở khóa Start, kiểm tra rehearsal trên desktop/mobile, motion=off, F5 lúc đang xào và lúc đã mở một thẻ, click ngoài/scroll/control, đăng nhập Host và Viewer thật trong cửa sổ riêng ở draft, kiểm tra socket/clock. Không test draw trên event production đã nhập danh sách; cần môi trường test tách biệt để nghiệm thu WebSocket end-to-end (2 thiết bị, concurrency, đo skew <=500 ms). CORS origin production cần thiết lập tại Edge Function. Chưa có kết quả build và screenshot trình duyệt của revision này; STAGE_LIVE_READY vẫn false.
+Trước khi start production, kiểm tra rehearsal trên desktop/mobile, motion=off, F5 lúc đang xào và lúc đã mở một thẻ, click ngoài/scroll/control, đăng nhập Host và Viewer thật trong cửa sổ riêng ở draft, kiểm tra socket/clock. Không test draw trên event production đã nhập danh sách; cần môi trường test tách biệt để nghiệm thu WebSocket end-to-end (2 thiết bị, concurrency, đo skew <=500 ms). CORS origin production cần thiết lập tại Edge Function. Việc mở khóa Start/Complete không đồng nghĩa các kiểm tra này đã PASS; build và screenshot trình duyệt của revision mới cần được xác minh sau deploy.

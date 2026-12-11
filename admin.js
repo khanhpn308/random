@@ -2,8 +2,8 @@ import {supabase} from './services/supabase.js';
 import {pairingApi} from './services/pairing-api.js';
 import {validateName,csvCandidates,pasteCandidates,buildPreview,ruleConflict,historyCsv,counts} from './admin-utils.js';
 
-// Set true only after integrating and verifying live Host/Viewer stage.
-const STAGE_LIVE_READY=false;
+// Owner-requested unlock. This enables Start/Complete but does not certify end-to-end Realtime acceptance.
+const STAGE_LIVE_READY=true;
 const $=id=>document.getElementById(id);
 const all=s=>[...document.querySelectorAll(s)];
 let state=null,preview=null,busy=false,online=false,channel=null,epoch=0,sessionId=null,refreshing=false,queued=false,ruleDraftId=null;
