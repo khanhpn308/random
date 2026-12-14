@@ -48,7 +48,7 @@ export function createCardReveal({stage,slots,onProgress=()=>{},onComplete=()=>{
   if(!current)return;
   pair[genders[i]]=current;const token=epoch,card=cards[i],slot=slots[i],rotor=card.querySelector('.rotor');
   states[i]='revealing';slot.querySelector('.name').textContent=current.name;
-  setCardAvatar(slot,current.avatarUrl??null,{emblem:current.avatarKind==='emblem',alt:current.avatarKind==='emblem'?'Huy hiệu đại diện':''});
+  setCardAvatar(slot,current.avatarUrl??null,{emblem:current.avatarKind==='emblem',alt:current.avatarKind==='emblem'?'Huy hiệu đại diện':'Ảnh đại diện',scale:current.avatarScale??1,offsetX:current.avatarOffsetX??0,offsetY:current.avatarOffsetY??0,fallbackUrl:current.avatarFallbackUrl??null});
   if(instant){rotor.style.transition='none';card.classList.add('open');void rotor.offsetWidth;rotor.style.transition='';finish(i);return;}
   slot.classList.add('revealing');card.classList.add('open');controls();progress();
   setTimeout(()=>{if(token===epoch)finish(i);},motionEnabled()?1000:0);

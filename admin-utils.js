@@ -36,3 +36,12 @@ export function ruleConflict(rules,id,male,female,enabled=true){return enabled&&
 export function csvCell(value){let s=String(value??"");if(/^[\s\uFEFF]*[=+\-@]/u.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 export function historyCsv(history){return "\uFEFF"+[["round","male","female","confirmed_at"],...history.map(p=>[p.number,p.male.name,p.female.name,p.confirmedAt])].map(row=>row.map(csvCell).join(",")).join("\r\n");}
 export function counts(state){const s=state.snapshot,draft=s.eventStatus==="draft",m=draft?state.participants.filter(p=>p.gender==="male"&&p.status==="available").length:s.roster.male.length,f=draft?state.participants.filter(p=>p.gender==="female"&&p.status==="available").length:s.roster.female.length;return {m,f,remaining:Math.abs(m-f),possible:Math.min(m,f)};}
+
+export function normalizeAvatarCrop({scale=1,offsetX=0,offsetY=0}={}) {
+ const finite=(value,fallback)=>Number.isFinite(Number(value))?Number(value):fallback;
+ return {
+  scale:Math.min(3,Math.max(1,finite(scale,1))),
+  offsetX:Math.min(50,Math.max(-50,finite(offsetX,0))),
+  offsetY:Math.min(50,Math.max(-50,finite(offsetY,0)))
+ };
+}
