@@ -45,7 +45,7 @@
 @media(max-width:520px){
  .duo-stage .cards{min-height:230px;gap:12px;padding:26px 0 24px}
  .duo-stage .slot{width:min(42%,180px)}
- .duo-stage .kicker{font-size:7px;letter-spacing:.5px}
+ .duo-stage .kicker{font-size:9px;letter-spacing:.5px}
  .duo-stage .kicker{top:12px}
  .duo-stage .corner{width:12px;height:12px}
  .duo-stage .tl,.duo-stage .tr{top:8px}.duo-stage .bl,.duo-stage .br{bottom:8px}
