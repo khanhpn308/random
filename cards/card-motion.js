@@ -7,7 +7,7 @@ export function createCardReveal({stage,slots,onProgress=()=>{},onComplete=()=>{
  mountCards(slots);
  const cards=slots.map(slot=>slot.querySelector('.card')),genders=['male','female'],live=typeof onIntent==='function';
  let states=['hidden','hidden'],pair=null,epoch=0,pointer=null,interactive=!live,completed=false;
- let loading=[false,false],pendingInstant=[false,false],preparedKeys=[null,null],preparedPromises=[null,null];
+ let loading=[false,false],pendingInstant=[false,false],preparedKeys=[null,null],preparedPromises=[null,null],revealStartedAt=[null,null];
  const updateMotion=()=>stage.classList.toggle('motion-paused',document.hidden);
  document.addEventListener('visibilitychange',updateMotion);updateMotion();
  function controls(){cards.forEach((card,i)=>card.disabled=!pair||stage.dataset.phase!=='waiting'||!interactive||states[i]!=='hidden'||loading[i]);}
@@ -29,7 +29,7 @@ export function createCardReveal({stage,slots,onProgress=()=>{},onComplete=()=>{
  function progress(){onProgress(states.slice(),pair);}
  function reset(){
   epoch++;pair=null;pointer=null;states=['hidden','hidden'];completed=false;
-  loading=[false,false];pendingInstant=[false,false];preparedKeys=[null,null];preparedPromises=[null,null];
+  loading=[false,false];pendingInstant=[false,false];preparedKeys=[null,null];preparedPromises=[null,null];revealStartedAt=[null,null];
   stage.dataset.phase='idle';stage.classList.remove('confirmed');
   cards.forEach((card,i)=>{
    const rotor=card.querySelector('.rotor');
@@ -49,7 +49,7 @@ export function createCardReveal({stage,slots,onProgress=()=>{},onComplete=()=>{
  function finish(i){
   if(!pair||states[i]!=='revealing')return;
   const card=cards[i],slot=slots[i],current=pair[genders[i]];
-  states[i]='revealed';slot.classList.remove('revealing');slot.classList.add('revealed');
+  states[i]='revealed';revealStartedAt[i]=null;slot.classList.remove('revealing');slot.classList.add('revealed');
   card.querySelector('.front').setAttribute('aria-hidden','false');card.querySelector('.back').setAttribute('aria-hidden','true');
   card.setAttribute('aria-label',(i?'Nữ: ':'Nam: ')+current.name+', đã mở');
   controls();
@@ -65,24 +65,27 @@ export function createCardReveal({stage,slots,onProgress=()=>{},onComplete=()=>{
   if(!current)return;
   if(loading[i]){if(instant)pendingInstant[i]=true;return;}
   pair[genders[i]]=current;
-  const token=epoch,card=cards[i],slot=slots[i],rotor=card.querySelector('.rotor'),requestedAt=Date.now();
+  const token=epoch,card=cards[i],slot=slots[i],rotor=card.querySelector('.rotor');
   loading[i]=true;pendingInstant[i]=Boolean(instant);controls();
   void prepare(i,current).then(()=>{
    if(token!==epoch||!pair||stage.dataset.phase!=='waiting'||states[i]!=='hidden')return;
    loading[i]=false;
-   const snap=pendingInstant[i]||Date.now()-requestedAt>250;
+   const snap=pendingInstant[i];
    pendingInstant[i]=false;
    states[i]='revealing';slot.querySelector('.name').textContent=current.name;
    if(snap){rotor.style.transition='none';card.classList.add('open');void rotor.offsetWidth;rotor.style.transition='';finish(i);return;}
+   revealStartedAt[i]=Date.now();
    slot.classList.add('revealing');card.classList.add('open');controls();progress();
    setTimeout(()=>{if(token===epoch)finish(i);},motionEnabled()?1000:0);
   }).catch(()=>{
    if(token===epoch){loading[i]=false;controls();}
   });
  }
- // Snap an interrupted/late flip to its final position without replaying particles.
+ // Server time may pass the nominal flip boundary while an avatar is decoding.
+ // Never cut a locally-started flip short; let its full 1s Motion V3 transition finish.
  function settle(i){
   if(states[i]!=='revealing')return;
+  if(revealStartedAt[i]!==null&&Date.now()-revealStartedAt[i]<1000)return;
   const rotor=cards[i].querySelector('.rotor');rotor.style.transition='none';void rotor.offsetWidth;finish(i);rotor.style.transition='';
  }
  function confirmRound(animate=true){

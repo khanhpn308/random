@@ -116,8 +116,10 @@ async function startStage(){
    for(let i=0;i<2;i++){
     const g=GENDERS[i],desired=t.sides[i],actual=reveal.getStates()[i],player=playerForReveal(r,g);
     if(desired!=='hidden'&&actual==='hidden'&&player){
-     const late=now-millis(r[g].revealAt);
-     reveal.revealAuthorized(i,player,{instant:desired==='revealed'||late>250||document.hidden||!motionEnabled()});
+     // A pending round must still play the full flip after its avatar decodes,
+     // even when the server revealAt boundary has already passed.
+     const lateJoinConfirmed=r.status==='confirmed'&&!seenPending;
+     reveal.revealAuthorized(i,player,{instant:lateJoinConfirmed||document.hidden||!motionEnabled()});
     }else if(desired==='revealed'&&actual==='revealing')reveal.settle(i);
    }
    const allOpen=reveal.getStates().every(s=>s==='revealed');
