@@ -31,3 +31,27 @@ body { position:relative; isolation:isolate; background:#111512; }
 
 .roster li.roster-empty{border:0;background:transparent;color:var(--muted);font-size:.72rem;letter-spacing:.06em;text-align:center;padding:16px 8px}
 .roster li.roster-empty::before{display:none}
+
+/* Display typography — Saira Condensed includes Vietnamese glyphs.
+   Body copy stays in the existing system font for comfortable reading. */
+:root {
+  --font-display: "Saira Condensed", "Arial Narrow", Arial, sans-serif;
+}
+h1,
+h2,
+.primary,
+.result strong,
+.name,
+.stage-top,
+.eyebrow,
+.subtitle,
+.demo {
+  font-family: var(--font-display);
+}
+.primary {
+  font-weight: 800;
+  line-height: 1.15;
+}
+.name {
+  line-height: 1.2;
+}
