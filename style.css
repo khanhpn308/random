@@ -125,12 +125,15 @@ footer:empty { display: none; }
 
 /* HEADER V2 — match the approved cinematic metallic title reference. */
 .header {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
   position: relative;
   isolation: isolate;
   display: flex;
   align-items: center;
   min-height: clamp(154px, 17.55vw, 232px);
-  padding: clamp(14px, 1.7vw, 24px) clamp(18px, 2.1vw, 30px);
+  padding: clamp(14px, 1.7vw, 24px) max(18px, calc((100vw - 1440px) / 2 + 30px));
   gap: 14px;
   overflow: hidden;
   background: linear-gradient(
