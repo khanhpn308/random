@@ -132,7 +132,7 @@ Projection cập nhật cùng transaction với private tables, version tăng đ
 
 ## 4. Quy tắc nghiệp vụ và transaction
 
-Tất cả write RPC (import, participant delete, rule changes, start, draw, reveal, confirm, complete) khóa cùng events row bằng SELECT ... FOR UPDATE trước khi kiểm tra trạng thái. Server xác thực quyền admin trong từng RPC; không dựa vào role do request tự khai. Dùng constraints là lớp bảo vệ thứ hai. Một RPC = một DB transaction, không chia draw thành nhiều REST update.
+Tất cả write RPC (import, participant/avatar update/delete, rule changes, start, draw, reveal, confirm, complete) khóa cùng events row bằng SELECT ... FOR UPDATE trước khi kiểm tra trạng thái. Server xác thực quyền admin trong từng RPC; không dựa vào role do request tự khai. Dùng constraints là lớp bảo vệ thứ hai. Một RPC = một DB transaction, không chia draw thành nhiều REST update.
 
 ### 4.1 Chuẩn bị
 
@@ -324,13 +324,13 @@ Tham chiếu chính thức (kiểm tra lại khi implement):
 - [ ] Security: anon/authenticated non-admin không thể mutate, call RPC, đọc raw participants/pairs/rules, subscribe private data; Host mới thực hiện command; JWT giả/hết hạn từ chối; secrets không có trong build/repo. Inspect network/Realtime/DOM trước khi mở từng thẻ: không thấy identity thẻ chưa mở hay rule mapping, roster không đánh dấu reserved. Test XSS/CSV injection.
 - [ ] Full Realtime C: Host desktop + Viewer mobile và desktop cùng nhìn 2 riffle pass, flight, face-down, mở nam trước/nữ trước/both, one then both, xác nhận/lịch sử. Hai thẻ mở cùng tick nếu both; không tự flip. Đo skew trên mạng ổn định; test 150 kết nối hoặc mức thực tế đã được duyệt, theo giới hạn provider; không tuyên bố capacity PASS nếu chưa đo.
 - [ ] Recovery: late join từng phase, refresh khi shuffle/face-down/one opened/both opened/confirmed, socket reconnect, dropped/out-of-order/duplicate update, mất response draw, tab hidden/resize/motion off/renderer error, Host mất mạng trước confirm; cùng kết quả, không replay round cũ, không trùng history. Fallback polling chỉ degraded.
-- [ ] Admin: email/password, CSV UTF-8 BOM/quoted/malformed/duplicate/retry, preview, draft edit/withdraw/delete (delete removes related rules atomically), validation rule, start freeze, complete guard, export. Reset chỉ nhận Host, draft/completed, expected_version đúng và confirmation=RESET; reject active/stale/non-Host; rollback atomically; giữ Host/schema; không reset production. Viewer CTA disabled và không gửi command.
+- [ ] Admin: email/password, CSV UTF-8 BOM/quoted/malformed/duplicate/retry, direct paste import, draft edit/withdraw/delete (delete removes related rules atomically), validation rule, start freeze, complete guard, export. Avatar: upload JPG/PNG/WebP, WebP resize limit, Host-only Storage RLS, one-person attachment for single-name entry, per-person edit/remove, Zoom/Offset persistence, photo clip/fallback, no avatar path before reveal, public-consent checkbox. Reset chỉ nhận Host, draft/completed, expected_version đúng và confirmation=RESET; reject active/stale/non-Host; rollback atomically; giữ Host/schema; không reset production. Viewer CTA disabled và không gửi command.
 - [ ] UI regression: giữ toàn bộ UI_SPEC đã duyệt (320/360/390/768/1366/1920 px, click/tap/keyboard, không tràn ngang, card dimensions, motion timings, logo 1..20->1). Kiểm tra fallback khi không WebGPU (VGPU chưa tích hợp), screenshot browser thật desktop/mobile.
 - [ ] Deployment: npm install/build, dist có cả hai page, không lỗi asset 404/JS, Edge endpoints hoạt động, DB advisors, Auth/RLS checks, Supabase quotas/Realtime và Vercel deployment thật; smoke test trên URL production với môi trường test trước khi nhập dữ liệu thật.
 
 ## 12. Thứ tự thực hiện
 
-Database/migrations + constraints/RLS -> SQL pairing RPC + tests -> Edge Auth/API -> admin import/rules -> app.js adapter và Realtime renderer -> rehearsal + deploy. Giữ số file/dependency tối thiểu. Không thêm phase/gate/ADR/enterprise framework. Agent đọc UI_SPEC và BACKEND_SPEC trước khi sửa.
+Database/migrations + constraints/RLS/Storage -> SQL pairing/avatar RPC + tests -> Edge Auth/API -> admin import/rules/avatar crop -> app.js adapter và Realtime renderer -> rehearsal + deploy. Giữ số file/dependency tối thiểu. Không thêm phase/gate/ADR/enterprise framework. Agent đọc UI_SPEC và BACKEND_SPEC trước khi sửa.
 
 Bàn giao mỗi đợt: file thay đổi, commit/branch, build và test thực tế PASS/FAIL/NOT TESTED, screenshots nếu thay UI, lỗi/giới hạn còn lại. Không tuyên bố production-ready nếu chưa kiểm thử đồng thời, quyền và recovery.
 
