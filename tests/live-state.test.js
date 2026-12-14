@@ -16,3 +16,22 @@ test('role and draw guards',()=>{const s=snapshot();assert.equal(drawAllowed(s,t
 test('ignore repeated reveal and allow other side while first in flight',()=>{const r=round();assert.deepEqual(revealTargets(r,'both',2999),[]);assert.deepEqual(revealTargets(r,'both',3000),['male','female']);assert.deepEqual(revealTargets(r,'both',3000,new Set(['female'])),['male']);r.male={player:player('male',1),revealAt:iso(3300)};assert.deepEqual(revealTargets(r,'male',3500),[]);assert.deepEqual(revealTargets(r,'both',3500),['female']);});
 test('logo sequence persists by round rather than local history',()=>{assert.equal(logoIndex(1),1);assert.equal(logoIndex(20),20);assert.equal(logoIndex(21),1);const r=round();r.number=21;r.male={player:player('male',1),revealAt:iso(4000)};assert.equal(visiblePlayer(r,'male').avatarUrl,'assets/cards/male/1.webp');});
 test('draft has no public participant identities',()=>{const s={version:3,eventStatus:'draft',roster:{male:[],female:[]},totals:{male:0,female:0},history:[],round:null};assert.equal(validSnapshot(s),true);s.roster.male.push(player('male',1));s.totals.male=1;assert.equal(validSnapshot(s),false);});
+
+test('revealed real avatar carries per-player crop metadata and repository fallback',()=>{
+ const r=round(),id='00000000-0000-4000-8000-000000000001';
+ r.male={player:{...player('male',1),avatarPath:'participants/'+id+'/avatar.webp',avatarScale:1.35,avatarOffsetX:-10,avatarOffsetY:8},revealAt:iso(4000)};
+ assert.equal(validSnapshot(snapshot(1,r)),true);
+ const shown=visiblePlayer(r,'male');
+ assert.equal(shown.avatarKind,'photo');
+ assert.equal(shown.avatarUrl,null);
+ assert.equal(shown.avatarFallbackUrl,'assets/cards/male/1.webp');
+ assert.equal(shown.avatarScale,1.35);
+ assert.equal(shown.avatarOffsetX,-10);
+ r.female={player:player('female',1),revealAt:iso(4000)};
+ assert.equal(visiblePlayer(r,'female').avatarKind,'emblem');
+});
+test('invalid revealed avatar path and crop metadata are rejected',()=>{
+ const r=round();
+ r.male={player:{...player('male',1),avatarPath:'participants/not-a-uuid/avatar.webp',avatarScale:4},revealAt:iso(4000)};
+ assert.equal(validSnapshot(snapshot(1,r)),false);
+});
