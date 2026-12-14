@@ -42,7 +42,10 @@ Một DOM và một nguồn state; CSS Grid/Flex + media queries để đổi b�
 - Tối ưu 16:9 khi trình chiếu, nhưng không ép toàn trang vào canvas 16:9 cố định. Danh sách dài cuộn độc lập; lịch sử có thể cuộn dọc trang.
 - Logo không lấn vùng thẻ; CTA, tên kết quả và hai thẻ là điểm nhìn chính.
 - Logo và tiêu đề nằm trong cùng container `.brand`, logo bên trái, tiêu đề bên phải, căn giữa dọc. Logo dùng asset WebP alpha tại `public/assets/logo.webp`, giữ tỷ lệ và co giãn responsive.
-- Header đã được nghiệm thu theo hướng tactical metallic: giữ logo gốc bên trái; dùng vạch phân cách dọc nghiêng màu amber/steel; tiêu đề DOM một dòng với `GHÉP ĐÔI` bằng brushed steel bạc và `XÓM NGHÈO` bằng amber-gold kim loại xước, bevel/shadow nhẹ; thêm thanh kim loại ngang với hai cụm sọc vàng tactical bên dưới. Dựng bằng HTML/CSS responsive, không dùng ảnh chữ hoặc ảnh banner phẳng.
+- Header V2 theo ảnh mẫu đã duyệt: desktop có chiều cao mục tiêu khoảng 230px ở viewport rộng ~1300px; logo gốc phóng lớn bên trái, vạch phân cách dọc amber cao gần toàn vùng header; tiêu đề chiếm gần hết chiều ngang còn lại bằng font display Bungee hỗ trợ tiếng Việt, chữ GHÉP ĐÔI màu brushed steel và XÓM NGHÈO màu amber-gold. Chữ cần có viền tối, bevel/extrusion, highlight chrome và texture xước; không dùng Saira Condensed cho title chính.
+- Thanh kim loại ngang đặt dưới title, rộng khoảng 79% vùng title, có hai cụm sọc vàng tactical hai đầu và điểm lóe sáng ở giữa. Nền header có scrim charcoal để giảm chi tiết/lửa phía sau.
+- Mobile không thu nhỏ nguyên desktop: logo + divider ở trái, title tách thành hai dòng màu bạc/vàng để không ép chữ; rule co giãn theo chiều rộng. Header, title và rule đều dùng HTML/CSS; không dùng ảnh banner hoặc ảnh chứa chữ.
+- Nếu `Bungee` chưa tải được, fallback về `Saira Condensed` `sans-serif`; vẫn phải giữ độ lớn, độ đậm và không tràn ngang.
 
 ### Mobile / tablet (< 1024 CSS px)
 
