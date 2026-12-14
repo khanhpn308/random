@@ -78,6 +78,9 @@ function resolveRoute(path,method) {
     "/confirm":["POST","confirm"],"/complete":["POST","complete"]
   };
   if (path && own(routes,path)) return {method:routes[path][0],action:routes[path][1]};
+  const avatar = path?.match(/^\/admin\/participants\/([^/]+)\/avatar$/);
+  if (avatar && method==="PATCH")
+    return {method:"PATCH",action:"participant_avatar_patch",id:avatar[1]};
   const m = path?.match(/^\/admin\/(participants|rules)\/([^/]+)$/);
   if (m && m[1]==="participants" && method==="DELETE")
     return {method:"DELETE",action:"participant_delete",id:m[2]};
@@ -136,6 +139,16 @@ function rpcCommand(route, body, actor) {
         p_display_name:own(body,"display_name")?name(body.display_name):null,
         p_gender:own(body,"gender")?gender(body.gender):null,
         p_status:own(body,"status")?body.status:null}];
+    }
+    case "participant_avatar_patch": {
+      fields(body,["avatar_path","avatar_scale","avatar_offset_x","avatar_offset_y"]);
+      const id=uuid(route.id), avatarPath=body.avatar_path;
+      if (avatarPath!==null && avatarPath!=="participants/"+id+"/avatar.webp") invalid();
+      const numeric=(v,min,max)=>{if(typeof v!=="number"||!Number.isFinite(v)||v<min||v>max)invalid();return v;};
+      return ["pairing_update_participant_avatar",{...a,p_id:id,p_avatar_path:avatarPath,
+        p_avatar_scale:numeric(body.avatar_scale,1,3),
+        p_avatar_offset_x:numeric(body.avatar_offset_x,-50,50),
+        p_avatar_offset_y:numeric(body.avatar_offset_y,-50,50)}];
     }
     case "participant_delete":
       fields(body,["expected_version"]);
