@@ -1,5 +1,5 @@
 -- Reset a completed test event for reuse without deleting its participant roster or rules.
--- Only the Host-only pairing_reset_players RPC sets app.pairing_reset in this transaction.
+-- Host-only reset RPCs set app.pairing_reset transaction-locally for narrowly scoped cleanup.
 
 create or replace function private.guard_participant() returns trigger
 language plpgsql security invoker set search_path = '' as $$

@@ -162,7 +162,7 @@ Tất cả write RPC (import, participant/avatar update/delete, rule changes, st
 - Host gửi confirm sau khi cả hai flip xong. RPC kiểm tra cả hai reveal_at tồn tại và server time >= greatest(male_reveal_at,female_reveal_at)+1000 ms.
 - Update pair pending -> confirmed, participants reserved -> matched; cập nhật roster, count, lịch sử (một entry mỗi pair) và snapshot atomic. Replay confirm trả trạng thái hiện tại, không thêm history lần hai.
 - Không auto mở thẻ theo timer. Timer chỉ được dùng để kết thúc **animation đã được Host yêu cầu** và gọi confirm. Host mất kết nối sau lệnh mở cả hai: pair vẫn pending, Viewer hiển thị hai thẻ đã mở và chờ xác nhận; Host reconnect tự retry confirm khi đủ thời gian, không rút lại. Không cần job chạy nền.
-- Khi hết một pool, khóa draw, Admin complete khi không còn pending. Có thể complete sớm sau cảnh báo người dư và xác nhận rõ ràng; không được complete khi còn pending. Event completed chỉ xem/export.
+- Khi hết một pool, khóa draw, Admin complete khi không còn pending. Có thể complete sớm sau cảnh báo người dư và xác nhận rõ ràng; không được complete khi còn pending. Event completed chỉ xem/export; ngoại lệ duy nhất là Host reset test có kiểm soát để đưa event về draft (thao tác này xóa pairs/history).
 
 ## 5. Realtime contract — đồng bộ toàn bộ trình diễn
 
