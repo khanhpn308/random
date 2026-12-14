@@ -187,7 +187,7 @@ footer:empty { display: none; }
   min-width: 0;
   gap: clamp(4px, 0.48vw, 7px);
 }
-.brand__title {
+.header .brand .brand__title {
   display: flex;
   align-items: baseline;
   gap: clamp(7px, 0.85vw, 13px);
@@ -340,7 +340,7 @@ footer:empty { display: none; }
   .brand__copy {
     gap: 4px;
   }
-  .brand__title {
+  .header .brand .brand__title {
     gap: clamp(4px, 1.2vw, 8px);
     font-size: clamp(1.18rem, 4.2vw, 1.8rem);
     letter-spacing: -0.04em;
@@ -362,7 +362,7 @@ footer:empty { display: none; }
   .brand__divider {
     height: 34px;
   }
-  .brand__title {
+  .header .brand .brand__title {
     gap: 4px;
     font-size: clamp(1.05rem, 5.6vw, 1.3rem);
   }
