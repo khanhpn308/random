@@ -42,6 +42,7 @@ Một DOM và một nguồn state; CSS Grid/Flex + media queries để đổi b�
 - Tối ưu 16:9 khi trình chiếu, nhưng không ép toàn trang vào canvas 16:9 cố định. Danh sách dài cuộn độc lập; lịch sử có thể cuộn dọc trang.
 - Logo không lấn vùng thẻ; CTA, tên kết quả và hai thẻ là điểm nhìn chính.
 - Logo và tiêu đề nằm trong cùng container `.brand`, logo bên trái, tiêu đề bên phải, căn giữa dọc. Logo dùng asset WebP alpha tại `public/assets/logo.webp`, giữ tỷ lệ và co giãn responsive.
+- Header đã được nghiệm thu theo hướng tactical metallic: giữ logo gốc bên trái; dùng vạch phân cách dọc nghiêng màu amber/steel; tiêu đề DOM một dòng với `GHÉP ĐÔI` bằng brushed steel bạc và `XÓM NGHÈO` bằng amber-gold kim loại xước, bevel/shadow nhẹ; thêm thanh kim loại ngang với hai cụm sọc vàng tactical bên dưới. Dựng bằng HTML/CSS responsive, không dùng ảnh chữ hoặc ảnh banner phẳng.
 
 ### Mobile / tablet (< 1024 CSS px)
 
