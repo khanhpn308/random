@@ -35,10 +35,10 @@ export function setCardAvatar(slot,url=null,{emblem=false,alt='',scale=1,offsetX
   if(!url&&fallbackUrl)img.classList.add('is-emblem');
   img.addEventListener('load',()=>{if(img.isConnected)img.hidden=false;},{once:true});
   img.addEventListener('error',()=>{
-    if(img.isConnected&&!img.classList.contains('is-emblem')&&fallbackUrl){
-      img.classList.add('is-emblem');img.style.removeProperty('--avatar-scale');img.style.removeProperty('--avatar-x');img.style.removeProperty('--avatar-y');img.src=fallbackUrl;return;
+    if(img.isConnected&&!img.dataset.fallback&&fallbackUrl){
+      img.dataset.fallback='true';img.classList.add('is-emblem');img.style.removeProperty('--avatar-scale');img.style.removeProperty('--avatar-x');img.style.removeProperty('--avatar-y');img.src=fallbackUrl;return;
     }
     if(img.isConnected){img.hidden=true;img.removeAttribute('src');}
-  },{once:true});
+  });
   img.src=source;
 }
