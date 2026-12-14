@@ -104,7 +104,7 @@ function apply(data){
  const changed=!state||data.version!==state.version;
  state={snapshot:data.snapshot,version:data.version,participants:data.participants||[],rules:data.rules||[]};
  if(draft()&&previousStatus&&previousStatus!=='draft'){clearRule();clearPendingImport();$('search').value='';$('gender-filter').value='all';$('status-filter').value='all';}
- if(!draft()){clearPendingImport();clearRule();$('paste-names').value='';$('csv-file').value='';if($('edit-dialog').open)$('edit-dialog').close();}
+ if(!draft()){clearPendingImport();clearRule();pasteAvatarEditor.reset();$('paste-names').value='';$('csv-file').value='';if($('edit-dialog').open)$('edit-dialog').close();}
  if(changed)render();else controls();
 }
 function validRules(){
@@ -260,8 +260,8 @@ async function removeAvatarFiles(paths){
 async function deleteParticipant(p){
  if(!canWrite()||!draft())return;
  const linkedRules=state.rules.filter(rule=>rule.male_id===p.id||rule.female_id===p.id).length;
- const extra=linkedRules?'\\n'+linkedRules+' chỉ định liên quan cũng sẽ bị xóa.':'';
- if(!confirm('Xóa '+p.display_name+' khỏi danh sách?'+extra+'\\nKhông thể hoàn tác.'))return;
+ const extra=linkedRules?'\n'+linkedRules+' chỉ định liên quan cũng sẽ bị xóa.':'';
+ if(!confirm('Xóa '+p.display_name+' khỏi danh sách?'+extra+'\nKhông thể hoàn tác.'))return;
  const ok=await mutate('/admin/participants/'+p.id,'DELETE',{expected_version:state.version},'Đã xóa '+p.display_name+(linkedRules?' và '+linkedRules+' chỉ định liên quan':'')+'.');
  if(ok){
   if(p.avatar_path){const {error}=await supabase.storage.from(AVATAR_BUCKET).remove([p.avatar_path]);if(error)notice('Đã xóa người tham gia nhưng ảnh avatar cũ chưa được xóa khỏi Storage.',true);}
