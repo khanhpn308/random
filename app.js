@@ -2,6 +2,7 @@ import {createCardReveal} from './cards/card-motion.js';
 import {playShuffle} from './cards/card-shuffle.js';
 import {motionEnabled,onMotionChange} from './motion.js';
 import {GENDERS,FLIP_MS,millis,visiblePlayer,reduceSnapshot,timeline,nextBoundary,drawAllowed,revealTargets} from './services/live-state.js';
+import {participantAvatarUrl} from './services/supabase.js';
 
 const mode=new URLSearchParams(location.search).get('mode');
 function startupFailed(){
@@ -101,6 +102,7 @@ async function startStage(){
    if(!roundReady){shuffleAbort?.abort();shuffleAbort=null;roundReady=true;reveal.begin({});}
    for(let i=0;i<2;i++){
     const g=GENDERS[i],desired=t.sides[i],actual=reveal.getStates()[i],player=visiblePlayer(r,g);
+    if(player?.avatarPath)player.avatarUrl=participantAvatarUrl(player.avatarPath);
     if(desired!=='hidden'&&actual==='hidden'&&player){
      const late=now-millis(r[g].revealAt);
      reveal.revealAuthorized(i,player,{instant:desired==='revealed'||late>250||document.hidden||!motionEnabled()});
