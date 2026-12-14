@@ -284,7 +284,7 @@ async function mutate(path,method,body,message){
  try{const data=await pairingApi(path,{method,body});if(e!==epoch)return false;apply(data);notice(message);return true;}
  catch(err){if(e!==epoch)return false;notice(err.message,true);if($('edit-dialog').open)$('edit-error').textContent=err.message;
  if(err.status===401||err.status===403){leaveSession(err.message);await supabase.auth.signOut({scope:'local'}).catch(()=>{});}else if(err.status===409||err.status===503){online=false;queued=true;connection('Cần đồng bộ lại');}return false;}
- finally{if(e===epoch){busy=false;controls();if(queued){queued=false;queueMicrotask(refresh);}}}
+ finally{if(e===epoch){busy=false;controls();if(queued){queued=false;setTimeout(refresh,0);}}}
 }
 function connectSession(session){
  if(!session){leaveSession();return;}if(sessionId===session.user.id)return;
