@@ -35,3 +35,8 @@ test('invalid revealed avatar path and crop metadata are rejected',()=>{
  r.male={player:{...player('male',1),avatarPath:'participants/not-a-uuid/avatar.webp',avatarScale:4},revealAt:iso(4000)};
  assert.equal(validSnapshot(snapshot(1,r)),false);
 });
+
+test('public roster and history never carry unrevealed avatar metadata',()=>{
+ const s=snapshot();s.roster.male[0].avatarPath='participants/00000000-0000-4000-8000-000000000001/avatar.webp';
+ assert.equal(validSnapshot(s),false);
+});
