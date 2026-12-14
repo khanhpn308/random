@@ -42,11 +42,6 @@ Một DOM và một nguồn state; CSS Grid/Flex + media queries để đổi b�
 - Tối ưu 16:9 khi trình chiếu, nhưng không ép toàn trang vào canvas 16:9 cố định. Danh sách dài cuộn độc lập; lịch sử có thể cuộn dọc trang.
 - Logo không lấn vùng thẻ; CTA, tên kết quả và hai thẻ là điểm nhìn chính.
 - Logo và tiêu đề nằm trong cùng container `.brand`, logo bên trái, tiêu đề bên phải, căn giữa dọc. Logo dùng asset WebP alpha tại `public/assets/logo.webp`, giữ tỷ lệ và co giãn responsive.
-- Header compact ở góc trái như bố cục ban đầu: `.header` nằm trong container tối đa 1440px, nền trong suốt, không tạo banner full-width và không tăng chiều cao vùng header; logo và title cùng container `.brand`, logo bên trái, divider dọc ở giữa, title bên phải. Kích thước logo khoảng 54–72px desktop; title khoảng 26–42px tùy viewport, nằm một dòng.
-- Dùng Bungee cho display title để gần kiểu chữ block trong mẫu; `GHÉP ĐÔI` brushed steel/silver, `XÓM NGHÈO` amber-gold. Giữ hiệu ứng texture xước mịn, viền tối, bevel/extrusion và drop shadow nhưng tiết chế theo kích thước nhỏ; không phóng title thành banner chiếm toàn chiều ngang.
-- Thanh kim loại ngang mảnh nằm ngay dưới title, rộng khoảng 91% vùng chữ, có hai cụm sọc vàng tactical nhỏ hai đầu và highlight trung tâm. Divider dọc màu amber/steel cao hơn logo một chút.
-- Mobile vẫn giữ logo + divider + title trong cùng hàng; giảm kích thước theo viewport, không ép title thành banner riêng hoặc tăng chiều cao header. Header, title và rule dùng HTML/CSS; không dùng ảnh banner hoặc ảnh chứa chữ.
-- Nếu `Bungee` chưa tải được, fallback về `Saira Condensed` `sans-serif`; vẫn phải giữ độ lớn, độ đậm và không tràn ngang.
 
 ### Mobile / tablet (< 1024 CSS px)
 

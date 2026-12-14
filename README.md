@@ -28,7 +28,6 @@ L1 gồm 3 dù rơi độc lập, 4 cụm sương cục bộ nhanh hơn 25%, 6 c
 - Kết quả được quyết định trước animation. `drawPair()` trong `app.js` là mock cục bộ, sau này thay bằng API backend. Không dùng dữ liệu thật hoặc quy tắc riêng tư trong frontend công khai. Nếu triển khai ghép chỉ định, công bố thể lệ.
 - VGPU: [Holographic Card](https://vgpu.sh/examples/holographic-card) là reference cho lớp foil. Chưa tích hợp WebGPU; CSS foil là fallback chạy ngay. Giữ phần renderer độc lập với logic và GSAP.
 - Logo Xóm Nghèo do chủ sở hữu cung cấp nằm tại `public/assets/logo.webp` (160×160, alpha), cùng tiêu đề trong container `.brand` responsive.
-- Header production giữ layout compact ở góc trái như ban đầu: logo + divider dọc + title trong cùng container, không có banner full-width. Bungee display title nhỏ gọn với metallic silver/gold, bevel/texture xước nhẹ; rule kim loại mảnh nằm dưới chữ. Mobile giữ cùng hàng và co kích thước responsive.
 
 ## Card Motion V3
 
