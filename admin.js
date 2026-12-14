@@ -21,6 +21,7 @@ const AVATAR_BUCKET='participant-avatars';
 function createAvatarEditor(prefix,allowRemove=false){
  const el=name=>$(prefix+'-avatar-'+name);
  const fileInput=el('file'),tools=el('tools'),image=el('preview');
+ const dropzone=el('dropzone'),dropStatus=el('dropzone-status');
  const scaleInput=el('scale'),xInput=el('x'),yInput=el('y');
  const scaleValue=el('scale-value'),xValue=el('x-value'),yValue=el('y-value');
  const resetButton=el('reset'),removeButton=allowRemove?el('remove'):null;
@@ -45,29 +46,55 @@ function createAvatarEditor(prefix,allowRemove=false){
   else{image.removeAttribute('src');tools.hidden=true;}
   update();
  }
+ function setDropStatus(message){if(dropStatus)dropStatus.textContent=message;}
  function reset(){
   releaseUrl();selectedFile=null;existingPath=null;removed=false;fileInput.value='';
+  if(dropzone)dropzone.classList.remove('is-dragover');
+  setDropStatus('Chưa chọn ảnh');
   baseline={scale:1,offsetX:0,offsetY:0};setValues(baseline);showPreview(null);
   if(removeButton)removeButton.hidden=true;
  }
  function setExisting(path,value={}){
   releaseUrl();selectedFile=null;removed=false;existingPath=path||null;fileInput.value='';
+  if(dropzone)dropzone.classList.remove('is-dragover');
+  setDropStatus(existingPath?'Đã có avatar. Thả ảnh mới hoặc chọn file để thay thế.':'Chưa chọn ảnh');
   baseline=normalizeAvatarCrop(value);setValues(baseline);
   showPreview(existingPath?participantAvatarUrl(existingPath):null);
   if(removeButton)removeButton.hidden=!existingPath;
  }
- fileInput.addEventListener('change',()=>{
-  const chosen=fileInput.files?.[0];if(!chosen)return;
+ function chooseFile(chosen){
+  if(!chosen)return false;
   if(!['image/jpeg','image/png','image/webp'].includes(chosen.type)){
-   notice('Chỉ chấp nhận ảnh JPG, PNG hoặc WebP.',true);fileInput.value='';return;
+   notice('Chỉ chấp nhận ảnh JPG, PNG hoặc WebP.',true);fileInput.value='';return false;
   }
   if(chosen.size>10*1024*1024){
-   notice('Ảnh đầu vào không được vượt quá 10 MB.',true);fileInput.value='';return;
+   notice('Ảnh đầu vào không được vượt quá 10 MB.',true);fileInput.value='';return false;
   }
   releaseUrl();selectedFile=chosen;removed=false;objectUrl=URL.createObjectURL(chosen);showPreview(objectUrl);
+  setDropStatus('Đã chọn: '+chosen.name);
   if(removeButton)removeButton.hidden=!existingPath;
-  controls();
- });
+  controls();return true;
+ }
+ fileInput.addEventListener('change',()=>chooseFile(fileInput.files?.[0]));
+ if(dropzone){
+  for(const type of ['dragenter','dragover'])dropzone.addEventListener(type,event=>{
+   event.preventDefault();event.stopPropagation();
+   if(event.dataTransfer)event.dataTransfer.dropEffect='copy';
+   dropzone.classList.add('is-dragover');
+  });
+  dropzone.addEventListener('dragleave',event=>{
+   event.preventDefault();event.stopPropagation();
+   if(!dropzone.contains(event.relatedTarget))dropzone.classList.remove('is-dragover');
+  });
+  dropzone.addEventListener('drop',event=>{
+   event.preventDefault();event.stopPropagation();dropzone.classList.remove('is-dragover');
+   const files=[...(event.dataTransfer?.files||[])];
+   if(files.length!==1){notice(files.length?'Mỗi lần chỉ kéo thả một ảnh avatar.':'Không tìm thấy file ảnh được thả.',true);return;}
+   const file=files[0];
+   try{const transfer=new DataTransfer();transfer.items.add(file);fileInput.files=transfer.files;}catch{}
+   chooseFile(file);
+  });
+ }
  for(const input of [scaleInput,xInput,yInput])input.addEventListener('input',()=>{update();controls();});
  resetButton.addEventListener('click',()=>{setValues({scale:1,offsetX:0,offsetY:0});controls();});
  if(removeButton)removeButton.addEventListener('click',()=>{
