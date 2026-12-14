@@ -36,7 +36,7 @@ drop policy if exists participants_host_avatar_select on private.participants;
 create policy participants_host_avatar_select on private.participants
   for select to authenticated using (
     exists(select 1 from private.events e
-      where e.id=event_id and e.admin_user_id=auth.uid())
+      where e.id=participants.event_id and e.admin_user_id=auth.uid())
   );
 
 drop policy if exists participant_avatar_host_select on storage.objects;
@@ -57,7 +57,7 @@ create policy participant_avatar_host_insert on storage.objects
     and storage.filename(name)='avatar.webp'
     and exists(select 1 from private.participants p
       join private.events e on e.id=p.event_id
-      where p.id::text=(storage.foldername(name))[2]
+      where p.id::text=(storage.foldername(storage.objects.name))[2]
         and p.event_id=1 and e.admin_user_id=auth.uid() and e.status='draft')
   );
 
@@ -70,7 +70,7 @@ create policy participant_avatar_host_update on storage.objects
     and storage.filename(name)='avatar.webp'
     and exists(select 1 from private.participants p
       join private.events e on e.id=p.event_id
-      where p.id::text=(storage.foldername(name))[2]
+      where p.id::text=(storage.foldername(storage.objects.name))[2]
         and p.event_id=1 and e.admin_user_id=auth.uid() and e.status='draft')
   )
   with check (
@@ -79,7 +79,7 @@ create policy participant_avatar_host_update on storage.objects
     and storage.filename(name)='avatar.webp'
     and exists(select 1 from private.participants p
       join private.events e on e.id=p.event_id
-      where p.id::text=(storage.foldername(name))[2]
+      where p.id::text=(storage.foldername(storage.objects.name))[2]
         and p.event_id=1 and e.admin_user_id=auth.uid() and e.status='draft')
   );
 
