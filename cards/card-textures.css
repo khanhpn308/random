@@ -10,11 +10,11 @@
 .tr{right:10px;top:10px;border-left:0;border-bottom:0;}
 .bl{left:10px;bottom:10px;border-right:0;border-top:0;}
 .br{right:10px;bottom:10px;border-left:0;border-top:0;}
-.kicker{position:absolute;top:20px;font:9px monospace;letter-spacing:1.3px;color:#d0c39d;z-index:2;}
+.kicker{position:absolute;top:20px;font:600 10px/1.2 monospace;letter-spacing:1.3px;color:#d0c39d;z-index:2;}
 .crest{width:82%;max-width:188px;z-index:2;filter:drop-shadow(0 4px 4px #0008);}
-.classify{font-weight:900;font-size:clamp(9px,2vw,15px);letter-spacing:.14em;color:#e1c890;z-index:2;}
+.classify{font-weight:900;font-size:clamp(10px,2.1vw,17px);line-height:1.2;letter-spacing:.14em;color:#e1c890;z-index:2;}
 .person{width:78%;max-width:178px;z-index:2;}
-.name{font-size:clamp(15px,3vw,25px);max-width:91%;overflow-wrap:anywhere;text-align:center;font-weight:900;color:#fff3d6;z-index:5;}
+.name{font-size:clamp(18px,3vw,28px);max-width:91%;overflow-wrap:anywhere;text-align:center;font-weight:900;line-height:1.15;color:#fff3d6;z-index:5;}
 .shadow{position:absolute;bottom:-15px;left:8%;width:84%;height:15px;border-radius:50%;background:#dbb86544;filter:blur(9px);}
 .effect{position:absolute;inset:20px -12px -10px;pointer-events:none;z-index:7;}
 .flare{position:absolute;inset:0;background:linear-gradient(90deg,transparent 45%,#f7c46c33 48%,#fff3cd 50%,#f7c46c33 52%,transparent 55%);filter:drop-shadow(0 0 16px #ffca6e);opacity:0;}
