@@ -46,7 +46,7 @@ async function startStage(){
  }
  function renderConnection(){
   badge.textContent=rehearsal?'REHEARSAL':!conn.configured?'OFFLINE':!conn.connected?'SYNC...':hostRequested?(conn.host?'LIVE HOST':'VIEWER'):'LIVE VIEWER';
-  footer.textContent=rehearsal?'REHEARSAL // DỮ LIỆU GIẢ // KHÔNG GHI DATABASE':!conn.configured?'CHƯA CẤU HÌNH SUPABASE':!conn.connected?'ĐANG ĐỒNG BỘ // KHÔNG THỂ ĐIỀU KHIỂN':hostRequested&&!conn.host?'VIEWER // ĐĂNG NHẬP TẠI /admin.html ĐỂ ĐIỀU HÀNH':'GHÉP ĐÔI XÓM NGHÈO // LIVE';
+  footer.textContent=rehearsal?'REHEARSAL // DỮ LIỆU GIẢ // KHÔNG GHI DATABASE':!conn.configured?'CHƯA CẤU HÌNH SUPABASE':!conn.connected?'ĐANG ĐỒNG BỘ // KHÔNG THỂ ĐIỀU KHIỂN':hostRequested&&!conn.host?'VIEWER // ĐĂNG NHẬP TẠI /admin.html ĐỂ ĐIỀU HÀNH':'';
  }
  function progress(states,pair){
   $('result').textContent=states.map((s,i)=>s==='revealed'?(pair?.[GENDERS[i]]?.name||'?'):'?').join(' + ');
