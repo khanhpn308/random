@@ -118,3 +118,7 @@ footer {
   font-size: clamp(1.15rem, 5cqi, 1.5rem);
   line-height: 1.1;
 }
+
+
+/* Hide the footer container when Live Viewer has no status text. */
+footer:empty { display: none; }
