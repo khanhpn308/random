@@ -9,8 +9,21 @@ export const millis=value=>typeof value==='string'?Date.parse(value):NaN;
 export function clockSample(sent,received,serverNow){const t=millis(serverNow);if(!Number.isFinite(t)||!Number.isFinite(sent)||!Number.isFinite(received)||received<sent)return null;return {rtt:received-sent,offset:t-(sent+received)/2};}
 export function bestClock(samples){return samples.filter(Boolean).sort((a,b)=>a.rtt-b.rtt)[0]||null;}
 export const logoIndex=round=>((round-1)%20)+1;
-export function visiblePlayer(round,gender){const side=round?.[gender];if(!side?.revealAt||!side.player)return null;return {...side.player,avatarUrl:'assets/cards/'+gender+'/'+logoIndex(round.number)+'.webp',avatarKind:'emblem'};}
-function validPlayer(p){return p&&typeof p.id==='string'&&typeof p.name==='string';}
+export function visiblePlayer(round,gender){
+ const side=round?.[gender];if(!side?.revealAt||!side.player)return null;
+ const fallback='assets/cards/'+gender+'/'+logoIndex(round.number)+'.webp';
+ return side.player.avatarPath
+  ? {...side.player,avatarUrl:null,avatarKind:'photo',avatarFallbackUrl:fallback}
+  : {...side.player,avatarUrl:fallback,avatarKind:'emblem'};
+}
+function validPlayer(p){
+ if(!p||typeof p.id!=='string'||typeof p.name!=='string')return false;
+ if(p.avatarPath!==undefined&&p.avatarPath!==null&&
+   (typeof p.avatarPath!=='string'||!/^participants\/[0-9a-f-]{36}\/avatar\.webp$/i.test(p.avatarPath)))return false;
+ if(p.avatarScale!==undefined&&(!Number.isFinite(p.avatarScale)||p.avatarScale<1||p.avatarScale>3))return false;
+ for(const key of ['avatarOffsetX','avatarOffsetY'])if(p[key]!==undefined&&(!Number.isFinite(p[key])||p[key]<-50||p[key]>50))return false;
+ return true;
+}
 export function validSnapshot(s){
  if(!s||!Number.isSafeInteger(s.version)||s.version<0||!['draft','active','completed'].includes(s.eventStatus)||!Array.isArray(s.history))return false;
  for(const g of GENDERS){if(!Array.isArray(s.roster?.[g])||!s.roster[g].every(validPlayer)||!Number.isSafeInteger(s.totals?.[g])||s.totals[g]<s.roster[g].length)return false;}
