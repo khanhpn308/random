@@ -59,6 +59,8 @@ Một DOM và một nguồn state; CSS Grid/Flex + media queries để đổi b�
 - Ưu tiên khu rút thẻ, kết quả và nút chính ngay đầu trang. Hai thẻ thu nhỏ cạnh nhau nếu đủ chỗ; tại màn hình rất hẹp được xếp dọc, không làm chữ khó đọc.
 - Danh sách nam, nữ và lịch sử là các tab có thể bấm; vẫn dùng chung dữ liệu với desktop. Không phụ thuộc hover. Tab hoạt động bằng touch/bàn phím, có trạng thái selected rõ ràng.
 - Không tràn ngang tại 320 CSS px; vùng chạm nút chính/tab tối thiểu 44×44 CSS px, cỡ chữ nội dung ưu tiên >=14px (nhãn phụ có thể nhỏ hơn nếu đọc rõ).
+- Typography trong khung kết quả và CTA phải co giãn theo kích thước khung vàng thực tế, ưu tiên CSS container query units kết hợp `clamp()` thay vì đặt cứng font-size theo px; kiểm tra trên mobile trước, không làm tràn hoặc vỡ khung.
+
 - Dùng nền portrait riêng, không kéo giãn hoặc chỉ crop nền desktop. Tôn trọng safe-area, hướng xoay và chiều cao viewport động; không khóa cuộn trang.
 
 ## 4. Layer architecture (bắt buộc)
