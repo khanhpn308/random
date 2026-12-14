@@ -97,3 +97,24 @@ footer {
 .mobile-tabs button {
   font-size: 1rem;
 }
+
+/* Scale text with the actual gold frames instead of fixed viewport sizes.
+   .result measures its own frame; .stage provides the responsive CTA reference. */
+.stage {
+  container-type: inline-size;
+}
+.result {
+  container-type: inline-size;
+}
+.result small {
+  font-size: clamp(1rem, 2.6cqi, 1.35rem);
+  line-height: 1.2;
+}
+.result strong {
+  font-size: clamp(1.5rem, 5.6cqi, 2.5rem);
+  line-height: 1.1;
+}
+.primary {
+  font-size: clamp(1.15rem, 5cqi, 1.5rem);
+  line-height: 1.1;
+}
