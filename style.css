@@ -55,3 +55,45 @@ h2,
 .name {
   line-height: 1.2;
 }
+
+/* Typography scale — improve legibility without changing layout geometry. */
+h2 {
+  font-size: 1.1rem;
+}
+h2 span {
+  font-size: 0.82rem;
+}
+.roster li:not(.roster-empty),
+.history li {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.roster li.roster-empty {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  line-height: 1.35;
+  letter-spacing: 0.07em;
+}
+.stage-top {
+  font-size: 0.82rem;
+}
+.result small {
+  font-size: 0.84rem;
+  line-height: 1.25;
+}
+.result strong {
+  font-size: clamp(1.35rem, 2vw, 1.85rem);
+  line-height: 1.2;
+}
+.primary {
+  font-size: 1.15rem;
+}
+.demo {
+  font-size: 0.8rem;
+}
+footer {
+  font-size: 0.8rem;
+}
+.mobile-tabs button {
+  font-size: 1rem;
+}
