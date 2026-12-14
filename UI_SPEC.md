@@ -221,6 +221,7 @@ Bàn giao: danh sách file thay đổi, lệnh chạy, ảnh desktop/mobile, k�
 ### 10.1 Avatar người tham gia — upload và crop
 
 - Trong form Thêm/dán danh sách, cho phép chọn avatar khi nhập đúng một tên; nếu nhập nhiều tên, không dùng chung một ảnh. Sau khi lưu batch, Host có thể mở Sửa từng người để thêm/thay/xóa avatar.
+- Cả form Thêm/dán và hộp thoại Sửa đều hỗ trợ hai cách upload: kéo-thả một ảnh vào drop zone hoặc nhấn/chọn file bằng file picker hiện có. Không bỏ file picker; cả hai cách dùng chung validation JPG/PNG/WebP, tối đa 10 MB và cùng crop editor. Drop zone báo trạng thái kéo-thả, tên file đã chọn và lỗi nếu thả nhiều file.
 - Crop preview phải dùng đúng hình lục giác của `public/assets/cards/hex-frame.svg`. Ảnh ở layer dưới, clip container giữ biên dạng cố định, frame SVG nằm layer trên; mọi pixel ảnh thừa ngoài clip bị ẩn.
 - Cho phép Zoom 1–3× và Offset X/Y −50%..50%, có reset. Lưu metadata theo từng participant; không làm biến dạng ảnh gốc, không đổi card dimensions hoặc Motion V3.
 - Ảnh thật có ưu tiên cao hơn emblem mặc định. Không có ảnh hoặc ảnh lỗi tải thì fallback sang emblem mặc định theo lượt. Mobile dùng cùng controls và không tràn ngang.
