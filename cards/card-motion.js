@@ -7,19 +7,36 @@ export function createCardReveal({stage,slots,onProgress=()=>{},onComplete=()=>{
  mountCards(slots);
  const cards=slots.map(slot=>slot.querySelector('.card')),genders=['male','female'],live=typeof onIntent==='function';
  let states=['hidden','hidden'],pair=null,epoch=0,pointer=null,interactive=!live,completed=false;
+ let loading=[false,false],pendingInstant=[false,false],preparedKeys=[null,null],preparedPromises=[null,null];
  const updateMotion=()=>stage.classList.toggle('motion-paused',document.hidden);
  document.addEventListener('visibilitychange',updateMotion);updateMotion();
- function controls(){cards.forEach((card,i)=>card.disabled=!pair||stage.dataset.phase!=='waiting'||!interactive||states[i]!=='hidden');}
+ function controls(){cards.forEach((card,i)=>card.disabled=!pair||stage.dataset.phase!=='waiting'||!interactive||states[i]!=='hidden'||loading[i]);}
+ function prepare(i,current){
+  if(!current)return Promise.resolve(null);
+  const key=JSON.stringify([current.id,current.avatarUrl,current.avatarFallbackUrl,current.avatarKind,current.avatarScale,current.avatarOffsetX,current.avatarOffsetY]);
+  if(preparedKeys[i]===key&&preparedPromises[i])return preparedPromises[i];
+  preparedKeys[i]=key;
+  preparedPromises[i]=setCardAvatar(slots[i],current.avatarUrl??null,{
+   emblem:current.avatarKind==='emblem',
+   alt:current.avatarKind==='emblem'?'Huy hiệu đại diện':'Ảnh đại diện',
+   scale:current.avatarScale??1,
+   offsetX:current.avatarOffsetX??0,
+   offsetY:current.avatarOffsetY??0,
+   fallbackUrl:current.avatarFallbackUrl??null
+  });
+  return preparedPromises[i];
+ }
  function progress(){onProgress(states.slice(),pair);}
  function reset(){
   epoch++;pair=null;pointer=null;states=['hidden','hidden'];completed=false;
+  loading=[false,false];pendingInstant=[false,false];preparedKeys=[null,null];preparedPromises=[null,null];
   stage.dataset.phase='idle';stage.classList.remove('confirmed');
   cards.forEach((card,i)=>{
    const rotor=card.querySelector('.rotor');
    rotor.style.transition='none';card.classList.remove('open');
    slots[i].classList.remove('revealing','revealed');
    slots[i].querySelector('.tilt').style.cssText='';
-   slots[i].querySelector('.name').textContent='—';setCardAvatar(slots[i]);
+   slots[i].querySelector('.name').textContent='—';void setCardAvatar(slots[i]);
    card.querySelector('.front').setAttribute('aria-hidden','true');
    card.querySelector('.back').setAttribute('aria-hidden','false');
    card.setAttribute('aria-label','Mở thẻ '+(i?'nữ':'nam'));
@@ -46,12 +63,22 @@ export function createCardReveal({stage,slots,onProgress=()=>{},onComplete=()=>{
   if(!pair||stage.dataset.phase!=='waiting'||states[i]!=='hidden')return;
   const current=live?authorizedPlayer:pair[genders[i]];
   if(!current)return;
-  pair[genders[i]]=current;const token=epoch,card=cards[i],slot=slots[i],rotor=card.querySelector('.rotor');
-  states[i]='revealing';slot.querySelector('.name').textContent=current.name;
-  setCardAvatar(slot,current.avatarUrl??null,{emblem:current.avatarKind==='emblem',alt:current.avatarKind==='emblem'?'Huy hiệu đại diện':'Ảnh đại diện',scale:current.avatarScale??1,offsetX:current.avatarOffsetX??0,offsetY:current.avatarOffsetY??0,fallbackUrl:current.avatarFallbackUrl??null});
-  if(instant){rotor.style.transition='none';card.classList.add('open');void rotor.offsetWidth;rotor.style.transition='';finish(i);return;}
-  slot.classList.add('revealing');card.classList.add('open');controls();progress();
-  setTimeout(()=>{if(token===epoch)finish(i);},motionEnabled()?1000:0);
+  if(loading[i]){if(instant)pendingInstant[i]=true;return;}
+  pair[genders[i]]=current;
+  const token=epoch,card=cards[i],slot=slots[i],rotor=card.querySelector('.rotor'),requestedAt=Date.now();
+  loading[i]=true;pendingInstant[i]=Boolean(instant);controls();
+  void prepare(i,current).then(()=>{
+   if(token!==epoch||!pair||stage.dataset.phase!=='waiting'||states[i]!=='hidden')return;
+   loading[i]=false;
+   const snap=pendingInstant[i]||Date.now()-requestedAt>250;
+   pendingInstant[i]=false;
+   states[i]='revealing';slot.querySelector('.name').textContent=current.name;
+   if(snap){rotor.style.transition='none';card.classList.add('open');void rotor.offsetWidth;rotor.style.transition='';finish(i);return;}
+   slot.classList.add('revealing');card.classList.add('open');controls();progress();
+   setTimeout(()=>{if(token===epoch)finish(i);},motionEnabled()?1000:0);
+  }).catch(()=>{
+   if(token===epoch){loading[i]=false;controls();}
+  });
  }
  // Snap an interrupted/late flip to its final position without replaying particles.
  function settle(i){
@@ -88,5 +115,5 @@ export function createCardReveal({stage,slots,onProgress=()=>{},onComplete=()=>{
   both();
  });
  reset();
- return {begin,reset,both,revealAuthorized:reveal,settle,confirmRound,setInteractive,getStates:()=>states.slice()};
+ return {begin,reset,both,prepare,revealAuthorized:reveal,settle,confirmRound,setInteractive,getStates:()=>states.slice()};
 }

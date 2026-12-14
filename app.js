@@ -53,6 +53,17 @@ async function startStage(){
   queueMicrotask(tick);
  }
  const reveal=createCardReveal({stage,slots,onIntent:requestReveal,onProgress:progress,onComplete:()=>queueMicrotask(tick)});
+ function playerForReveal(round,gender){
+  const player=visiblePlayer(round,gender);
+  if(player?.avatarPath)player.avatarUrl=participantAvatarUrl(player.avatarPath);
+  return player;
+ }
+ function prepareRoundAvatars(round){
+  if(!round||!roundReady||round.id!==roundId)return;
+  GENDERS.forEach((gender,index)=>{
+   if(round[gender]?.revealAt&&round[gender]?.player)reveal.prepare(index,playerForReveal(round,gender));
+  });
+ }
  function clearRound(id){
   shuffleAbort?.abort();shuffleAbort=null;roundId=id;inFlight=new Set();roundReady=false;shuffleAttempted=false;seenPending=false;confirmedRound=null;
   reveal.setInteractive(false);reveal.reset();$('result').textContent='? + ?';confirmRetryAt=0;
@@ -65,6 +76,7 @@ async function startStage(){
   if(savedRequest&&Object.prototype.hasOwnProperty.call(savedRequest,'baseRoundId')&&snapshot.version>savedRequest.version&&snapshot.round?.id&&snapshot.round.id!==savedRequest.baseRoundId)remember(null);
   if(old?.round?.id!==snapshot.round?.id)clearRound(snapshot.round?.id||null);
   if(snapshot.round?.status==='pending')seenPending=true;
+  if(roundReady)prepareRoundAvatars(snapshot.round);
   // Keep an ambiguous draw request until replay resolves it. A new pending round
   // already prevents a second draw; retry later uses the original expected version.
   tick();
@@ -100,10 +112,10 @@ async function startStage(){
    if(!shuffleAbort)$('status').textContent='ĐANG XÀO BÀI';
   }else if(r){
    if(!roundReady){shuffleAbort?.abort();shuffleAbort=null;roundReady=true;reveal.begin({});}
+   prepareRoundAvatars(r);
    for(let i=0;i<2;i++){
-    const g=GENDERS[i],desired=t.sides[i],actual=reveal.getStates()[i],player=visiblePlayer(r,g);
+    const g=GENDERS[i],desired=t.sides[i],actual=reveal.getStates()[i],player=playerForReveal(r,g);
     if(desired!=='hidden'&&actual==='hidden'&&player){
-     if(player.avatarPath)player.avatarUrl=participantAvatarUrl(player.avatarPath);
      const late=now-millis(r[g].revealAt);
      reveal.revealAuthorized(i,player,{instant:desired==='revealed'||late>250||document.hidden||!motionEnabled()});
     }else if(desired==='revealed'&&actual==='revealing')reveal.settle(i);

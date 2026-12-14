@@ -8,5 +8,7 @@ export const supabase=valid?createClient(url,publishableKey,{auth:{persistSessio
 export function participantAvatarUrl(path){
  if(!supabase||typeof path!=='string'||!/^participants\/[0-9a-f-]{36}\/avatar\.webp$/i.test(path))return null;
  const {data}=supabase.storage.from('participant-avatars').getPublicUrl(path);
- return data?.publicUrl?data.publicUrl+(data.publicUrl.includes('?')?'&':'?')+'v='+Date.now():null;
+ // Participant avatars are immutable after the event starts; keep a stable URL
+ // so the browser and Supabase CDN can reuse the decoded image across renders.
+ return data?.publicUrl||null;
 }

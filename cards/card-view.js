@@ -20,25 +20,64 @@ export function mountCards(slots) {
     }
   });
 }
+const avatarJobs = new WeakMap();
+
+// Keep the image mounted on the hidden card face while it loads. The face is
+// backface-hidden, so decoding can finish before the flip exposes the avatar.
 export function setCardAvatar(slot,url=null,{emblem=false,alt='',scale=1,offsetX=0,offsetY=0,fallbackUrl=null}={}){
-  const container=slot.querySelector('.avatar-slot'),clip=container.querySelector('.avatar-clip');
+  const clip=slot.querySelector('.avatar-slot .avatar-clip');
+  const source=url||(!emblem?fallbackUrl:null);
+  if(!source){
+    clip.querySelector('.avatar-image')?.remove();
+    avatarJobs.delete(slot);
+    return Promise.resolve(null);
+  }
+
+  const useEmblem=emblem||(!url&&Boolean(fallbackUrl));
+  const signature=JSON.stringify([source,fallbackUrl,useEmblem,alt,scale,offsetX,offsetY]);
+  const cached=avatarJobs.get(slot);
+  if(cached?.signature===signature&&cached.image.isConnected)return cached.promise;
+
   const old=clip.querySelector('.avatar-image'),img=document.createElement('img');
-  img.className='avatar-image'+(emblem?' is-emblem':'');img.alt=alt;img.hidden=true;
-  if(!emblem){
+  img.className='avatar-image'+(useEmblem?' is-emblem':'');
+  img.alt=alt;img.hidden=true;img.decoding='async';img.loading='eager';
+  if('fetchPriority' in img)img.fetchPriority='high';
+  if(!useEmblem){
     img.style.setProperty('--avatar-scale',String(scale));
     img.style.setProperty('--avatar-x',Number(offsetX)+'%');
     img.style.setProperty('--avatar-y',Number(offsetY)+'%');
   }
-  old.replaceWith(img);
-  const source=url||(!emblem?fallbackUrl:null);
-  if(!source)return;
-  if(!url&&fallbackUrl)img.classList.add('is-emblem');
-  img.addEventListener('load',()=>{if(img.isConnected)img.hidden=false;},{once:true});
-  img.addEventListener('error',()=>{
-    if(img.isConnected&&!img.dataset.fallback&&fallbackUrl){
-      img.dataset.fallback='true';img.classList.add('is-emblem');img.style.removeProperty('--avatar-scale');img.style.removeProperty('--avatar-x');img.style.removeProperty('--avatar-y');img.src=fallbackUrl;return;
+  if(old)old.replaceWith(img);else clip.append(img);
+
+  const load=async src=>{
+    img.src=src;
+    if(typeof img.decode==='function'){await img.decode();return;}
+    await new Promise((resolve,reject)=>{
+      if(img.complete)return img.naturalWidth?resolve():reject(new Error('Avatar image failed to load'));
+      img.addEventListener('load',resolve,{once:true});
+      img.addEventListener('error',()=>reject(new Error('Avatar image failed to load')),{once:true});
+    });
+  };
+
+  const promise=(async()=>{
+    try{await load(source);}
+    catch{
+      if(fallbackUrl&&fallbackUrl!==source){
+        img.classList.add('is-emblem');
+        img.style.removeProperty('--avatar-scale');
+        img.style.removeProperty('--avatar-x');
+        img.style.removeProperty('--avatar-y');
+        try{await load(fallbackUrl);}
+        catch{if(img.isConnected){img.hidden=true;img.removeAttribute('src');}return null;}
+      }else{
+        if(img.isConnected){img.hidden=true;img.removeAttribute('src');}
+        return null;
+      }
     }
-    if(img.isConnected){img.hidden=true;img.removeAttribute('src');}
-  });
-  img.src=source;
+    if(img.isConnected)img.hidden=false;
+    return img.isConnected?img:null;
+  })();
+
+  avatarJobs.set(slot,{signature,image:img,promise});
+  return promise;
 }
