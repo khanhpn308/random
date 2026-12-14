@@ -102,8 +102,8 @@ async function startStage(){
    if(!roundReady){shuffleAbort?.abort();shuffleAbort=null;roundReady=true;reveal.begin({});}
    for(let i=0;i<2;i++){
     const g=GENDERS[i],desired=t.sides[i],actual=reveal.getStates()[i],player=visiblePlayer(r,g);
-    if(player?.avatarPath)player.avatarUrl=participantAvatarUrl(player.avatarPath);
     if(desired!=='hidden'&&actual==='hidden'&&player){
+     if(player.avatarPath)player.avatarUrl=participantAvatarUrl(player.avatarPath);
      const late=now-millis(r[g].revealAt);
      reveal.revealAuthorized(i,player,{instant:desired==='revealed'||late>250||document.hidden||!motionEnabled()});
     }else if(desired==='revealed'&&actual==='revealing')reveal.settle(i);
