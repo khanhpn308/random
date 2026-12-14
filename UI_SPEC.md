@@ -41,6 +41,7 @@ Một DOM và một nguồn state; CSS Grid/Flex + media queries để đổi b�
 - Sân khấu trung tâm chiếm khoảng 50–60% chiều rộng khả dụng; hai bảng cân đối. Nam bên trái, nữ bên phải (giữ skeleton hiện tại).
 - Tối ưu 16:9 khi trình chiếu, nhưng không ép toàn trang vào canvas 16:9 cố định. Danh sách dài cuộn độc lập; lịch sử có thể cuộn dọc trang.
 - Logo không lấn vùng thẻ; CTA, tên kết quả và hai thẻ là điểm nhìn chính.
+- Logo và tiêu đề nằm trong cùng container `.brand`, logo bên trái, tiêu đề bên phải, căn giữa dọc. Logo dùng asset WebP alpha tại `public/assets/logo.webp`, giữ tỷ lệ và co giãn responsive.
 
 ### Mobile / tablet (< 1024 CSS px)
 
@@ -127,7 +128,7 @@ public/assets/
 - Chỉ tải background theo viewport và overlay cần thiết cho scene đang chọn. Dừng animation idle khi tab bị ẩn; chỉ theo `prefers-reduced-motion` khi chọn `?motion=auto`. Khi thiếu asset, giữ fallback nền CSS và không khóa chức năng ghép đôi.
 
 - Khung panel, button, divider, tab, result banner ưu tiên CSS/SVG đơn giản. Icon SVG độc lập. Chỉ tạo thêm ảnh trang trí khi CSS không đủ; không bắt buộc sinh hàng chục asset.
-- Logo chưa có trong skeleton; nếu chưa tìm được bản gốc, giữ placeholder hoặc ẩn logo và báo thiếu, không tự tạo logo thay thế.
+- Logo do chủ sở hữu cung cấp đã được tích hợp tại `public/assets/logo.webp`; nếu tải lỗi, ẩn ảnh và giữ tiêu đề.
 
 ## 6. Tương tác rút thẻ
 

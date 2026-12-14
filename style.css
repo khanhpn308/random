@@ -122,3 +122,12 @@ footer {
 
 /* Hide the footer container when Live Viewer has no status text. */
 footer:empty { display: none; }
+
+/* Header brand: keep emblem and title together at every viewport. */
+.header { padding-block: clamp(10px, 1.2vw, 16px); }
+.header .brand { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 18px); min-width: 0; }
+.header .brand .logo { width: clamp(48px, 7vw, 80px); height: auto; aspect-ratio: 1; object-fit: contain; flex: none; }
+.header .brand h1 { margin: 0; min-width: 0; line-height: 1.1; overflow-wrap: anywhere; }
+@media (max-width: 1023px) {
+  .header .brand h1 { font-size: clamp(1.1rem, 5.5vw, 1.5rem); }
+}
