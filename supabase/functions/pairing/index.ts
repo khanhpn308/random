@@ -73,7 +73,7 @@ function routePath(path) {
 function resolveRoute(path,method) {
   const routes = {
     "/time":["GET","time"],"/admin/state":["GET","admin_state"],
-    "/admin/participants/import":["POST","import"],"/admin/rules":["POST","rule_create"],"/admin/reset":["POST","reset"],
+    "/admin/participants/import":["POST","import"],"/admin/rules":["POST","rule_create"],"/admin/reset":["POST","reset"],"/admin/reset-players":["POST","reset_players"],
     "/start":["POST","start"],"/draw":["POST","draw"],"/reveal":["POST","reveal"],
     "/confirm":["POST","confirm"],"/complete":["POST","complete"]
   };
@@ -184,6 +184,10 @@ function rpcCommand(route, body, actor) {
       fields(body,["expected_version","confirmation"]);
       if (body.confirmation!=="RESET") invalid();
       return ["pairing_reset",{...a,p_expected_version:version(body.expected_version),p_confirmation:body.confirmation}];
+    case "reset_players":
+      fields(body,["expected_version","confirmation"]);
+      if (body.confirmation!=="RESET") invalid();
+      return ["pairing_reset_players",{...a,p_expected_version:version(body.expected_version),p_confirmation:body.confirmation}];
     default: throw new ApiError(404,"NOT_FOUND");
   }
 }

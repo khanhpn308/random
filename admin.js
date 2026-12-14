@@ -91,6 +91,7 @@ function clearPrivate(){
  state=null;clearPendingImport();clearRule();pasteAvatarEditor.reset();editAvatarEditor.reset();for(const id of ['paste-names','csv-file','search','edit-name','edit-id'])$(id).value='';
  if($('edit-dialog').open)$('edit-dialog').close();
  if($('reset-dialog').open)$('reset-dialog').close();$('reset-phrase').value='';$('reset-ack').checked=false;
+ if($('players-reset-dialog').open)$('players-reset-dialog').close();$('players-reset-phrase').value='';$('players-reset-ack').checked=false;
  for(const id of ['roster-rows','rule-rows','result-rows','rule-male','rule-female'])$(id).replaceChildren();
  for(const id of ['consent','rules-disclosed'])$(id).checked=false;
  $('admin').hidden=true;
@@ -119,7 +120,7 @@ function render(){
  $('event-summary').textContent=c.m+' nam / '+c.f+' nữ còn lại · '+c.possible+' cặp tối đa · '+c.remaining+' người dư dự kiến.';
  $('rule-validation').textContent=draft()?(validRules()?state.rules.filter(r=>r.enabled).length+' chỉ định active; không phát hiện rule lỗi.':'Có rule không hợp lệ.'):'Chỉ định đã khóa.';
  const r=s.round;$('pending-status').textContent=r&&r.status==='pending'?'Lượt '+r.number+' đang chờ xác nhận · Nam: '+(r.male.player?'đã có lệnh mở':'úp')+' · Nữ: '+(r.female.player?'đã có lệnh mở':'úp'):'Không có lượt pending.';
- $('start-area').hidden=!draft();$('complete-area').hidden=s.eventStatus!=='active';$('reset-area').hidden=!['draft','completed'].includes(s.eventStatus);
+ $('start-area').hidden=!draft();$('complete-area').hidden=s.eventStatus!=='active';$('players-reset-area').hidden=s.eventStatus!=='completed';$('reset-area').hidden=!['draft','completed'].includes(s.eventStatus);
  renderRoster();renderRules();renderResults();controls();
 }
 function controls(){
@@ -134,6 +135,9 @@ function controls(){
  const resetAllowed=['draft','completed'].includes(s.eventStatus);
  $('reset-open').disabled=!w||!resetAllowed;
  $('reset-confirm').disabled=!w||!resetAllowed||$('reset-phrase').value!=='RESET'||!$('reset-ack').checked;
+ const playersResetAllowed=s.eventStatus==='completed';
+ $('players-reset-open').disabled=!w||!playersResetAllowed;
+ $('players-reset-confirm').disabled=!w||!playersResetAllowed||$('players-reset-phrase').value!=='RESET'||!$('players-reset-ack').checked;
  $('export').disabled=!s.history.length;$('refresh').disabled=busy||refreshing;$('logout').disabled=busy;
  for(const el of all('#edit-form input,#edit-form select,#edit-form button:not(#edit-cancel)'))el.disabled=!w||!d;
  $('edit-form').querySelector('button[type=submit]').disabled=!w||!d;$('edit-cancel').disabled=busy;
@@ -341,7 +345,7 @@ $('rule-reset').addEventListener('click',()=>{clearRule();renderRules();});
 $('rule-form').addEventListener('submit',async e=>{e.preventDefault();if($('rule-save').disabled)return;const existing=Boolean($('rule-id').value),id=$('rule-id').value||ruleDraftId||crypto.randomUUID();ruleDraftId=id;const body={male_id:$('rule-male').value,female_id:$('rule-female').value,enabled:$('rule-enabled').checked};if(await mutate(existing?'/admin/rules/'+id:'/admin/rules',existing?'PATCH':'POST',existing?body:{id,...body},'Đã lưu chỉ định.')){clearRule();renderRules();controls();}});
 for(const id of ['consent','rules-disclosed'])$(id).addEventListener('change',controls);
 $('start').addEventListener('click',()=>{if(!STAGE_LIVE_READY||$('start').disabled||!confirm('Bắt đầu sự kiện thật? Danh sách và chỉ định sẽ bị khóa.'))return;void mutate('/start','POST',{expected_version:state.version},'Đã bắt đầu sự kiện.');});
-$('complete').addEventListener('click',()=>{if(!STAGE_LIVE_READY||$('complete').disabled)return;const pending=state.snapshot.round?.status==='pending';const message=pending?'Kết thúc sự kiện ngay? Lượt đang chờ sẽ bị hủy; hai người đang được giữ chỗ sẽ trở về danh sách chưa ghép. Các cặp đã xác nhận được giữ nguyên. Không thể mở lại sự kiện.':'Kết thúc sự kiện ngay? Người chưa ghép sẽ được giữ trong danh sách. Các cặp đã xác nhận được giữ nguyên. Không thể mở lại sự kiện.';if(!confirm(message))return;void mutate('/complete','POST',{expected_version:state.version},'Đã kết thúc sự kiện. Lượt chờ đã được hủy (nếu có); người được giữ chỗ đã trở về danh sách chưa ghép.');});
+$('complete').addEventListener('click',()=>{if(!STAGE_LIVE_READY||$('complete').disabled)return;const pending=state.snapshot.round?.status==='pending';const message=pending?'Kết thúc sự kiện ngay? Lượt đang chờ sẽ bị hủy; hai người đang được giữ chỗ sẽ trở về danh sách chưa ghép. Các cặp đã xác nhận được giữ nguyên. Sau khi kết thúc, Host có thể reset trạng thái người chơi để chuẩn bị lượt mới.':'Kết thúc sự kiện ngay? Người chưa ghép sẽ được giữ trong danh sách. Các cặp đã xác nhận được giữ nguyên. Sau khi kết thúc, Host có thể reset trạng thái người chơi để chuẩn bị lượt mới.';if(!confirm(message))return;void mutate('/complete','POST',{expected_version:state.version},'Đã kết thúc sự kiện. Lượt chờ đã được hủy (nếu có); người được giữ chỗ đã trở về danh sách chưa ghép.');});
 $('reset-open').addEventListener('click',()=>{if($('reset-open').disabled||!state||!['draft','completed'].includes(state.snapshot.eventStatus))return;$('reset-phrase').value='';$('reset-ack').checked=false;controls();$('reset-dialog').showModal();});
 $('reset-cancel').addEventListener('click',()=>$('reset-dialog').close());
 $('reset-phrase').addEventListener('input',controls);$('reset-ack').addEventListener('change',controls);
@@ -353,6 +357,19 @@ $('reset-form').addEventListener('submit',async e=>{
   try{await removeAvatarFiles(avatarPaths);}catch{notice('Đã xóa dữ liệu sự kiện nhưng một số file avatar chưa được xóa khỏi Storage.',true);}
   $('reset-dialog').close();$('reset-phrase').value='';$('reset-ack').checked=false;clearRule();clearPendingImport();pasteAvatarEditor.reset();editAvatarEditor.reset();$('paste-names').value='';$('csv-file').value='';$('search').value='';$('gender-filter').value='all';$('status-filter').value='all';renderRoster();renderRules();controls();
  }
+});
+$('players-reset-open').addEventListener('click',()=>{
+ if($('players-reset-open').disabled||!state||state.snapshot.eventStatus!=='completed')return;
+ $('players-reset-phrase').value='';$('players-reset-ack').checked=false;controls();$('players-reset-dialog').showModal();
+});
+$('players-reset-cancel').addEventListener('click',()=>$('players-reset-dialog').close());
+$('players-reset-phrase').addEventListener('input',controls);$('players-reset-ack').addEventListener('change',controls);
+$('players-reset-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if($('players-reset-confirm').disabled||!state||state.snapshot.eventStatus!=='completed')return;
+ const ok=await mutate('/admin/reset-players','POST',{expected_version:state.version,confirmation:'RESET'},
+  'Đã reset trạng thái người chơi. Toàn bộ người chơi trở về Chờ ghép; danh sách, avatar và chỉ định được giữ nguyên; lịch sử ghép đôi đã được xóa.');
+ if(ok){$('players-reset-dialog').close();$('players-reset-phrase').value='';$('players-reset-ack').checked=false;controls();}
 });
 $('export').addEventListener('click',()=>{if(state?.snapshot.history.length)download('ket-qua-xom-ngheo.csv',historyCsv(state.snapshot.history));});
 window.addEventListener('online',()=>{if(sessionId)void refresh();});

@@ -176,6 +176,14 @@ Một lần bấm nút RÚT THẺ GHÉP ĐÔI, một kết quả từ `drawPair(
 - Các cặp `confirmed`, lịch sử và người chưa ghép được giữ nguyên. Lượt `cancelled` không xuất hiện trong lịch sử hoặc sân khấu công khai; sân khấu hiển thị lượt `confirmed` gần nhất, hoặc trạng thái kết thúc nếu chưa có cặp nào được xác nhận.
 - Không bỏ xác thực Host, optimistic version check, kiểm tra kết nối hoặc transaction. Quyền cao nhất là quyền điều hành của tài khoản Host đã xác thực, không phải quyền công khai cho Viewer.
 
+### 6.4 Host/Admin — reset trạng thái người chơi sau khi kết thúc test
+
+- Khi event chuyển sang `completed`, tab Sự kiện hiển thị nút riêng **RESET TRẠNG THÁI NGƯỜI CHƠI**. Không hiển thị hoặc cho phép thao tác này khi event còn `active`.
+- Chỉ Host đã xác thực được thực hiện; gửi `expected_version` và yêu cầu nhập chính xác `RESET`. Backend kiểm tra event đang `completed`, khóa event row và thực hiện toàn bộ thay đổi trong một transaction.
+- Đặt tất cả participant về `available` (Chờ ghép), kể cả người từng có trạng thái `withdrawn`; xóa toàn bộ `pairs` và lịch sử ghép đôi. Event trở về `draft`, làm mới `created_at`, xóa `started_at/ended_at`, tăng version và phát snapshot draft rỗng.
+- Giữ nguyên participant rows, ID, tên, giới tính, avatar path/crop metadata, toàn bộ `pairing_rules`, tài khoản Host, schema và assets. Khi reset xong, tab Danh sách và Chỉ định hoạt động lại; Host có thể bắt đầu lại với roster hiện tại.
+- Đây là thao tác khác với **XÓA TRẮNG DỮ LIỆU TEST** hiện có (thao tác kia xóa cả participants và rules). Chỉ dùng với sự kiện test; lịch sử đã xóa không thể khôi phục, vì vậy export CSV trước nếu cần.
+
 ## 7. Không được làm
 
 - Không tạo một ảnh lớn chứa toàn UI hoặc cắt screenshot thành các panel tĩnh; không hardcode tên và kết quả vào ảnh.
