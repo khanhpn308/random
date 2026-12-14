@@ -56,7 +56,7 @@ Kiểm tra Airdrop trên desktop/mobile, fallback khi thiếu asset và `prefers
 
 ## Backend — Supabase Edge API
 
-Edge Function `pairing` kết nối 11 RPC server-only theo [BACKEND_SPEC.md](BACKEND_SPEC.md), đã tích hợp vào sân khấu live, bản demo chạy riêng bằng ?mode=demo. Base URL: `https://dhwafqqpryldacfzjehr.supabase.co/functions/v1/pairing`.
+Edge Function `pairing` kết nối 12 RPC server-only theo [BACKEND_SPEC.md](BACKEND_SPEC.md), đã tích hợp vào sân khấu live, bản demo chạy riêng bằng ?mode=demo. Base URL: `https://dhwafqqpryldacfzjehr.supabase.co/functions/v1/pairing`.
 
 - Viewer: GET /time (đồng hồ server), đọc public.live_state qua Data API. Các route quản trị/điều khiển yêu cầu access JWT của người dùng trong Authorization Bearer và publishable key trong apikey. Auth server xác minh JWT; RPC kiểm tra Host theo events.admin_user_id.
 - POST /admin/participants/import nhận object có trường rows (mảng id, display_name, gender), tối đa 500 dòng và 256 KiB body. PATCH /admin/participants/:id sửa/withdraw; PATCH /admin/participants/:id/avatar lưu avatar path/crop metadata; DELETE /admin/participants/:id xóa người và các chỉ định liên quan trong một transaction, chỉ ở draft. POST /admin/rules nhận id, male_id, female_id, enabled. PATCH /admin/rules/:id nhận đầy đủ male_id, female_id, enabled để không phát sinh thao tác read/merge ngoài transaction.
