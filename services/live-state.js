@@ -22,12 +22,14 @@ function validPlayer(p){
    (typeof p.avatarPath!=='string'||!/^participants\/[0-9a-f-]{36}\/avatar\.webp$/i.test(p.avatarPath)))return false;
  if(p.avatarScale!==undefined&&(!Number.isFinite(p.avatarScale)||p.avatarScale<1||p.avatarScale>3))return false;
  for(const key of ['avatarOffsetX','avatarOffsetY'])if(p[key]!==undefined&&(!Number.isFinite(p[key])||p[key]<-50||p[key]>50))return false;
+ if(p.avatarPath===null&&((p.avatarScale!==undefined&&p.avatarScale!==1)||(p.avatarOffsetX!==undefined&&p.avatarOffsetX!==0)||(p.avatarOffsetY!==undefined&&p.avatarOffsetY!==0)))return false;
  return true;
 }
+const hasAvatarFields=p=>['avatarPath','avatarScale','avatarOffsetX','avatarOffsetY'].some(key=>p?.[key]!==undefined);
 export function validSnapshot(s){
  if(!s||!Number.isSafeInteger(s.version)||s.version<0||!['draft','active','completed'].includes(s.eventStatus)||!Array.isArray(s.history))return false;
- for(const g of GENDERS){if(!Array.isArray(s.roster?.[g])||!s.roster[g].every(validPlayer)||!Number.isSafeInteger(s.totals?.[g])||s.totals[g]<s.roster[g].length)return false;}
- if(!s.history.every(p=>Number.isSafeInteger(p.number)&&p.number>0&&GENDERS.every(g=>validPlayer(p[g]))))return false;
+ for(const g of GENDERS){if(!Array.isArray(s.roster?.[g])||!s.roster[g].every(p=>validPlayer(p)&&!hasAvatarFields(p))||!Number.isSafeInteger(s.totals?.[g])||s.totals[g]<s.roster[g].length)return false;}
+ if(!s.history.every(p=>Number.isSafeInteger(p.number)&&p.number>0&&GENDERS.every(g=>validPlayer(p[g])&&!hasAvatarFields(p[g]))))return false;
  if(s.eventStatus==='draft'&&(s.round!==null||s.history.length||GENDERS.some(g=>s.roster[g].length||s.totals[g])))return false;
  if(s.round===null)return true;
  const r=s.round;
