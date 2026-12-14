@@ -14,7 +14,7 @@
 | Ghép đôi | Ngẫu nhiên kết hợp chỉ định, giữ chỗ nữ |
 | Quản trị | Trang Admin riêng |
 
-Một Host điều hành, nhiều Viewer chỉ xem; không cần tài khoản cho Viewer nếu người chơi đồng ý công khai tên hiển thị. Không xây đăng ký tự phục vụ, chat, matchmaking nhiều sự kiện, thanh toán, ảnh thật, leaderboard hoặc hệ thống phân quyền nhiều cấp.
+Một Host điều hành, nhiều Viewer chỉ xem; không cần tài khoản cho Viewer nếu người chơi đồng ý công khai tên hiển thị. Không xây đăng ký tự phục vụ, chat, matchmaking nhiều sự kiện, thanh toán, album ảnh, leaderboard hoặc hệ thống phân quyền nhiều cấp. Avatar chân dung là ngoại lệ có kiểm soát: người tham gia đồng ý công khai, Host tải lên và căn chỉnh trong draft.
 
 Giữ nguyên Airdrop V4.5, Riffle Shuffle V4 (flight 850 ms), Motion V3 (flip 1000 ms), logo, responsive, CSS fallback và kích thước hai loại huy hiệu đã duyệt. Không thêm nút mở cả hai/reset/hướng dẫn dưới CTA. VGPU vẫn chưa tích hợp; backend không phụ thuộc renderer. Không chuyển React/Next/FastAPI/Docker.
 
@@ -70,10 +70,20 @@ Không có endpoint tạo event thứ hai. Không cho quay lại draft sau khi s
 | status | text CHECK available/reserved/matched/withdrawn NOT NULL | reserved = đã được chọn trong lượt pending, không phải giữ chỗ theo rule |
 | created_at | timestamptz NOT NULL | Tạo |
 | updated_at | timestamptz NOT NULL | Sửa |
+| avatar_path | text NULL | Storage path trong bucket `participant-avatars`; không lưu binary trong PostgreSQL |
+| avatar_scale | numeric(4,2) NOT NULL DEFAULT 1, CHECK 1..3 | Zoom của ảnh trong frame |
+| avatar_offset_x / avatar_offset_y | numeric(5,2) NOT NULL DEFAULT 0, CHECK -50..50 | Dịch ảnh theo phần trăm kích thước slot |
 
-Index (event_id,gender,status). UNIQUE(event_id,id,gender) cho composite FK kiểm tra gender. Tên có thể trùng, UI cảnh báo để Admin phân biệt bằng ID/nhãn, không tự gộp. Không lưu dữ liệu liên hệ, email, ảnh hay thông tin ngoài tên/nick đã được phép hiển thị.
+Index (event_id,gender,status). UNIQUE(event_id,id,gender) cho composite FK kiểm tra gender. Tên có thể trùng, UI cảnh báo để Admin phân biệt bằng ID/nhãn, không tự gộp. Chỉ lưu avatar khi người tham gia đồng ý công khai; không lưu dữ liệu liên hệ, email hoặc thông tin ngoài tên/nick/avatar đã được phép hiển thị.
 
-### 3.3 private.pairing_rules
+### 3.3 Storage — participant avatars
+
+- Supabase Storage bucket `participant-avatars` là public-read để Viewer không cần đăng nhập tải ảnh đã công bố; chỉ Host đã xác thực mới được upload/update/delete qua Storage RLS.
+- Object path cố định `participants/{participant_uuid}/avatar.webp`; file WebP tối đa 2 MiB, ảnh đầu vào JPG/PNG/WebP tối đa 10 MiB được frontend resize/encode trước khi upload. Không đưa ảnh người thật vào GitHub repository.
+- Storage policies kiểm tra `events.admin_user_id = auth.uid()`, event `draft` và participant thuộc event trước khi ghi. Host chỉ được xóa object trong event `draft/completed` để dọn ảnh sau khi xóa người hoặc reset test.
+- `avatar_scale`, `avatar_offset_x`, `avatar_offset_y` là crop metadata không phá hủy, lưu trong `private.participants`. Ảnh gốc đã nén vẫn giữ nguyên; CSS đặt ảnh dưới clip lục giác cố định và frame SVG ở layer trên.
+
+### 3.4 private.pairing_rules
 
 | Column | Type / constraint |
 |---|---|
@@ -86,7 +96,7 @@ Index (event_id,gender,status). UNIQUE(event_id,id,gender) cho composite FK ki�
 
 Composite FK xác minh cùng event và đúng giới tính (có thể dùng cột gender hằng với CHECK male/female và FK đến participants). Partial UNIQUE(event_id,male_id) WHERE enabled, tương tự female_id. Không có hai rule active dùng chung một người. Không cho enable rule nếu người đã withdrawn hoặc rule sai giới tính. Chỉ Admin được đọc qua API quản trị; không publish bảng, metadata rule, cờ fixed/random hoặc thông tin giữ chỗ đến Viewer.
 
-### 3.4 private.pairs
+### 3.5 private.pairs
 
 | Column | Type / constraint | Ý nghĩa |
 |---|---|---|
@@ -107,7 +117,7 @@ UNIQUE(event_id,male_id), UNIQUE(event_id,female_id), UNIQUE(event_id,round_numb
 Partial unique index on (event_id) WHERE status='pending' để tối đa một cặp chưa xác nhận.
 CHECK face_down_at >= shuffle_at; reveal_at nếu có >= face_down_at; confirmed bắt buộc cả hai reveal_at và confirmed_at >= max(reveal_at) + 1000 ms. Pending có confirmed_at NULL. Composite FK gender/event như rules. Không DELETE cặp đã draw. Không re-roll, không sửa người trong cặp.
 
-### 3.5 public.live_state (projection, singleton)
+### 3.6 public.live_state (projection, singleton)
 
 | Column | Type / constraint |
 |---|---|
@@ -116,7 +126,7 @@ CHECK face_down_at >= shuffle_at; reveal_at nếu có >= face_down_at; confirmed
 | updated_at | timestamptz NOT NULL |
 | payload | jsonb NOT NULL |
 
-Chỉ server tạo/cập nhật; không expose raw private data. Snapshot chứa đúng những gì UI được phép biết: event status, roster/count theo trạng thái **đã công bố**, lịch sử confirmed, round hiện tại với timing và dữ liệu từng thẻ đã được phép mở. Không đưa admin_user_id, request_id, pairing_rules, participant status reserved hoặc ID/name của thẻ chưa mở vào payload. Roster chứa toàn bộ tên chưa matched đã được đồng ý công khai, không đánh dấu ai được chọn; khi pending, giữ cả hai trong roster đến confirm. Trong draft mặc định không công khai roster; công bố khi start. Khi completed giữ lịch sử, khóa điều khiển.
+Chỉ server tạo/cập nhật; không expose raw private data. Snapshot chứa đúng những gì UI được phép biết: event status, roster/count theo trạng thái **đã công bố**, lịch sử confirmed, round hiện tại với timing và dữ liệu từng thẻ đã được phép mở. Chỉ khi thẻ tương ứng đã có reveal_at, player projection mới được chứa avatarPath và crop metadata của chính người đó. Không đưa avatar path của roster hoặc thẻ chưa mở, admin_user_id, request_id, pairing_rules, participant status reserved hoặc ID/name của thẻ chưa mở vào payload. Roster chứa toàn bộ tên chưa matched đã được đồng ý công khai, không đánh dấu ai được chọn; khi pending, giữ cả hai trong roster đến confirm. Trong draft mặc định không công khai roster; công bố khi start. Khi completed giữ lịch sử, khóa điều khiển.
 
 Projection cập nhật cùng transaction với private tables, version tăng đơn điệu, rollback cả hai nếu có lỗi. Chỉ bảng live_state được đưa vào publication supabase_realtime. Tạo row sẵn; chỉ subscribe UPDATE của row id=1. Không đưa bảng private vào publication. Không lưu secret vào JSON, kể cả key tạm thời.
 
@@ -127,7 +137,8 @@ Tất cả write RPC (import, participant delete, rule changes, start, draw, rev
 ### 4.1 Chuẩn bị
 
 - Draft: thêm/sửa/withdraw/xóa người, thêm/sửa/tắt rule. Nút Xóa cạnh từng người chỉ hoạt động trong draft; DELETE participant xóa người và mọi pairing_rules liên quan trong cùng transaction, có expected_version và xác nhận Host. Không xóa người sau khi start; đổi gender phải validate hoặc gỡ rule liên quan rõ ràng.
-- Start: ít nhất một nam và một nữ active, mọi rule active hợp lệ và duy nhất; Admin xem preview số lượng, người dư dự kiến, thể lệ. Đóng băng danh sách và rules khi active; không thêm/sửa/withdraw giữa sự kiện trong scope này. Nếu có sự cố dữ liệu, khóa draw và báo Admin, không âm thầm sửa rule.
+- Avatar: Host có thể upload/căn chỉnh avatar khi draft. Upload Storage chỉ sau khi participant đã được tạo; API lưu path/crop metadata qua RPC Host-only. Không cho thay avatar sau Start; thiếu ảnh hoặc lỗi tải ảnh dùng huy hiệu mặc định trong repository.
+- Start: ít nhất một nam và một nữ active, mọi rule active hợp lệ và duy nhất; Admin xem preview số lượng, người dư dự kiến, thể lệ. Đóng băng danh sách, rules và avatar khi active; không thêm/sửa/withdraw giữa sự kiện trong scope này. Nếu có sự cố dữ liệu, khóa draw và báo Admin, không âm thầm sửa rule.
 - Thể lệ công bố trước khi start: ghép ngẫu nhiên kết hợp cặp chỉ định; nữ đã được chỉ định được giữ chỗ. Không công bố mapping trước lượt.
 
 ### 4.2 Draw
@@ -141,7 +152,7 @@ Tất cả write RPC (import, participant delete, rule changes, start, draw, rev
 
 ### 4.3 Reveal
 
-- Host gửi pair_id và target male/female/both. Kiểm tra đúng round pending, server time >= face_down_at; không cho lật trong shuffle. Viewer không có quyền gọi.
+- Host gửi pair_id và target male/female/both. Khi publish side đã mở, projection chỉ kèm avatar path/crop metadata của side đó; side còn úp không có avatar metadata trong snapshot hoặc DOM. Kiểm tra đúng round pending, server time >= face_down_at; không cho lật trong shuffle. Viewer không có quyền gọi.
 - Chỉ set reveal_at cho thẻ chưa mở; `both` set cùng timestamp cho tất cả thẻ còn úp trong một transaction. Thẻ đã mở không thay đổi timestamp. Hai lệnh riêng gần nhau được serialize, không mất lệnh: reveal dùng pair_id + target idempotent, không bắt buộc expected_version bằng tuyệt đối nếu cùng pending pair và target còn hợp lệ.
 - Công bố identity đúng thẻ được yêu cầu trong snapshot (không công bố thẻ kia). Timestamp bắt đầu flip do server chọn; client nhận payload ngay sau commit nên identity của **thẻ đã được lệnh mở** có thể xem trong devtools trước khi animation kết thúc; không hứa secrecy đến frame cuối. Thẻ chưa được lệnh mở không có identity trong bất kỳ public response/payload/DOM nào.
 - Click lại thẻ, retry cùng target, lệnh both sau khi đã mở một thẻ: chỉ tác động phần còn lại. Lệnh stale thuộc round cũ không tác động round mới.
@@ -324,3 +335,11 @@ Database/migrations + constraints/RLS -> SQL pairing RPC + tests -> Edge Auth/AP
 Bàn giao mỗi đợt: file thay đổi, commit/branch, build và test thực tế PASS/FAIL/NOT TESTED, screenshots nếu thay UI, lỗi/giới hạn còn lại. Không tuyên bố production-ready nếu chưa kiểm thử đồng thời, quyền và recovery.
 
 Các thông số kỹ thuật mặc định chưa được xác nhận riêng: public Viewer không login (cần đồng ý công khai tên), một tài khoản Host, freeze roster/rules sau start, dự phòng 150 kết nối, lead time shuffle 500 ms/reveal 300 ms và mục tiêu skew 500 ms. Đây là mặc định triển khai đơn giản, không thay đổi sáu quyết định đã khóa. Số Viewer thực tế, quyền công khai tên, thời hạn lưu dữ liệu, domain và tài khoản Supabase/Vercel phải xác nhận trước khi vận hành thật.
+
+
+## 13. Avatar UI và bảo mật
+
+- Admin nhập một tên có thể chọn một ảnh ngay trong form Thêm/dán danh sách; một file chỉ áp dụng cho đúng một participant. Khi dán nhiều tên, không gán chung một ảnh; sau khi lưu, Host dùng Sửa để thêm avatar riêng cho từng người. CSV vẫn import theo tên/giới tính, không nhúng ảnh.
+- Crop editor có preview theo đúng hex frame, Zoom 1–3×, Offset X/Y −50%..50%, reset và xóa avatar. Crop không cắt phá hủy file; chỉ lưu metadata. Mỗi ảnh lỗi/không có ảnh dùng emblem mặc định theo vòng.
+- Ảnh thật nằm dưới `.avatar-frame`, trong một `.avatar-clip` có clip-path cố định. Phần ảnh thừa bị ẩn bởi clip container; frame SVG nằm trên cùng. Không đổi kích thước card, Motion V3 hoặc layout.
+- Storage public-read nghĩa là bất kỳ ai có URL đều xem được ảnh; checkbox đồng ý công khai tên cần bao gồm cả avatar và thời hạn lưu. Không tải ảnh nhạy cảm hoặc ảnh chưa được phép công khai.
