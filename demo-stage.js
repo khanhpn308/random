@@ -1,5 +1,6 @@
 import { createCardReveal } from './cards/card-motion.js';
 import { playShuffle } from './cards/card-shuffle.js';
+import { renderHistoryRows } from './history-view.js';
 
 const $ = id => document.getElementById(id);
 
@@ -43,12 +44,8 @@ function render() {
     }
     $(gender+'-list').replaceChildren(...rows);
   }
-  $('history').replaceChildren(...pairs.map((p,i)=>{
-    const li=document.createElement('li');
-    li.textContent=String(i+1).padStart(2,'0')+' // '+p.male.name+' + '+p.female.name;
-    return li;
-  }));
-  $('pair-count').textContent=pairs.length+' CẶP';
+  $('history').replaceChildren(...renderHistoryRows(pairs));
+  $('pair-count').textContent=String(pairs.length);
   $('round').textContent='ROUND '+String(Math.min(pairs.length+1,Math.min(players.male.length,players.female.length))).padStart(2,'0');
   const empty=!available('male').length||!available('female').length;
   $('draw').disabled=busy||empty;
@@ -62,7 +59,7 @@ const reveal = createCardReveal({
     $('status').textContent = states.every(s=>s==='revealed')?'GHÉP ĐÔI THÀNH CÔNG':states.includes('revealing')?'ĐANG MỞ THẺ':'CHỜ MỞ THẺ';
   },
   onComplete(pair) {
-    pairs.push(pair);
+    pairs.push({...pair, number:pairs.length+1, confirmedAt:new Date().toISOString()});
     busy=false;
     render();
   }
