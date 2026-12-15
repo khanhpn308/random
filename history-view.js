@@ -1,17 +1,3 @@
-const dateFormatter = new Intl.DateTimeFormat('vi-VN', {
-  timeZone: 'Asia/Ho_Chi_Minh',
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric'
-});
-const timeFormatter = new Intl.DateTimeFormat('vi-VN', {
-  timeZone: 'Asia/Ho_Chi_Minh',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hourCycle: 'h23'
-});
-
 function node(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
@@ -57,24 +43,7 @@ export function renderHistoryRows(entries) {
     connector.setAttribute('aria-hidden', 'true');
     pair.append(playerCell(entry.male, 'male'), connector, playerCell(entry.female, 'female'));
 
-    const meta = node('div', 'history-record__meta');
-    const time = node('time', 'history-record__time');
-    const confirmedAt = typeof entry.confirmedAt === 'string' ? new Date(entry.confirmedAt) : null;
-    if (confirmedAt && Number.isFinite(confirmedAt.getTime())) {
-      time.dateTime = confirmedAt.toISOString();
-      time.append(
-        node('span', 'history-record__date', dateFormatter.format(confirmedAt)),
-        node('strong', 'history-record__clock', timeFormatter.format(confirmedAt))
-      );
-    } else {
-      time.append(
-        node('span', 'history-record__date', 'THỜI GIAN'),
-        node('strong', 'history-record__clock', '—')
-      );
-    }
-    const status = node('span', 'history-record__status', 'ĐÃ XÁC NHẬN');
-    meta.append(time, status);
-    row.append(round, pair, meta);
+    row.append(round, pair);
     return row;
   });
 }
