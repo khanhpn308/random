@@ -21,10 +21,8 @@ function node(tag, className, text) {
 
 function playerCell(player, gender) {
   const cell = node('div', 'history-player history-player--' + gender);
-  const badge = node('span', 'history-player__badge', gender === 'male' ? 'NAM' : 'NỮ');
-  badge.setAttribute('aria-hidden', 'true');
   const name = node('strong', 'history-player__name', player?.name || 'Không rõ tên');
-  cell.append(badge, name);
+  cell.append(name);
   return cell;
 }
 
