@@ -34,7 +34,6 @@ export function renderHistoryRows(entries) {
 
     const round = node('div', 'history-record__index');
     round.append(
-      node('span', 'history-record__index-label', 'LƯỢT'),
       node('strong', 'history-record__index-number', '#' + String(number).padStart(2, '0'))
     );
 
