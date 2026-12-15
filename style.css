@@ -131,3 +131,16 @@ footer:empty { display: none; }
 @media (max-width: 1023px) {
   .header .brand h1 { font-size: clamp(1.1rem, 5.5vw, 1.5rem); }
 }
+
+/* Approved transparent title artwork; keep the original compact header and logo. */
+.header .brand .brand-title {
+  flex: 0 1 auto;
+  width: clamp(200px, 65vw, 360px);
+  min-width: 0;
+}
+.header .brand .brand-title-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}

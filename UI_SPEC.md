@@ -42,6 +42,7 @@ Một DOM và một nguồn state; CSS Grid/Flex + media queries để đổi b�
 - Tối ưu 16:9 khi trình chiếu, nhưng không ép toàn trang vào canvas 16:9 cố định. Danh sách dài cuộn độc lập; lịch sử có thể cuộn dọc trang.
 - Logo không lấn vùng thẻ; CTA, tên kết quả và hai thẻ là điểm nhìn chính.
 - Logo và tiêu đề nằm trong cùng container `.brand`, logo bên trái, tiêu đề bên phải, căn giữa dọc. Logo dùng asset WebP alpha tại `public/assets/logo.webp`, giữ tỷ lệ và co giãn responsive.
+- Chủ sở hữu đã duyệt asset tiêu đề kim loại nền trong suốt `public/assets/brand-title.webp`, gồm toàn bộ chữ bạc/vàng, vệt sáng phân cách dọc và thanh trang trí ngang trong một khối ảnh. Chỉ thay nội dung h1 trong `.brand`, giữ logo gốc độc lập, layout compact ban đầu, tỷ lệ ảnh và chữ alt/fallback. Không dùng ảnh UI hoàn chỉnh, không thêm hiệu ứng giả bằng CSS.
 
 ### Mobile / tablet (< 1024 CSS px)
 
