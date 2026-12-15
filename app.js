@@ -3,6 +3,7 @@ import {playShuffle} from './cards/card-shuffle.js';
 import {motionEnabled,onMotionChange} from './motion.js';
 import {GENDERS,FLIP_MS,millis,visiblePlayer,reduceSnapshot,timeline,nextBoundary,drawAllowed,revealTargets} from './services/live-state.js';
 import {participantAvatarUrl} from './services/supabase.js';
+import {renderHistoryRows} from './history-view.js';
 
 const mode=new URLSearchParams(location.search).get('mode');
 function startupFailed(){
@@ -39,8 +40,8 @@ async function startStage(){
    if(!rows.length){const li=document.createElement('li');li.className='roster-empty';li.textContent=snapshot.eventStatus==='draft'?'CHỜ BẮT ĐẦU SỰ KIỆN':'KHÔNG CÒN NGƯỜI CHỜ GHÉP';rows.push(li);}
    $(g+'-list').replaceChildren(...rows);
   }
-  $('history').replaceChildren(...snapshot.history.map(p=>{const li=document.createElement('li');li.textContent=String(p.number).padStart(2,'0')+' // '+p.male.name+' + '+p.female.name;return li;}));
-  $('pair-count').textContent=snapshot.history.length+' CẶP';
+  $('history').replaceChildren(...renderHistoryRows(snapshot.history));
+  $('pair-count').textContent=String(snapshot.history.length);
   const n=snapshot.round?.status==='pending'?snapshot.round.number:Math.max(1,Math.min(snapshot.history.length+1,Math.min(snapshot.totals.male,snapshot.totals.female)));
   $('round').textContent='ROUND '+String(n).padStart(2,'0');
  }
