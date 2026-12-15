@@ -188,6 +188,13 @@ Một lần bấm nút RÚT THẺ GHÉP ĐÔI, một kết quả từ `drawPair(
 - Giữ nguyên participant rows, ID, tên, giới tính, avatar path/crop metadata, toàn bộ `pairing_rules`, tài khoản Host, schema và assets. Khi reset xong, tab Danh sách và Chỉ định hoạt động lại; Host có thể bắt đầu lại với roster hiện tại.
 - Đây là thao tác khác với **XÓA TRẮNG DỮ LIỆU TEST** hiện có (thao tác kia xóa cả participants và rules). Chỉ dùng với sự kiện test; lịch sử đã xóa không thể khôi phục, vì vậy export CSV trước nếu cần.
 
+### 6.5 Event completion — public stage chỉ hiển thị lịch sử
+
+- Backend tự chuyển event từ `active` sang `completed` ngay trong transaction xác nhận cặp cuối cùng khi pool `available` của nam hoặc nữ cạn. Nếu hai pool lệch số lượng, người còn dư ở pool lớn hơn vẫn giữ trạng thái `available`; không xóa participant.
+- Host/Admin vẫn có thể kết thúc thủ công bất kỳ lúc nào theo mục 6.3; nếu có lượt pending, lượt đó bị hủy và hai người reserved được trả về available.
+- Khi snapshot có `eventStatus='completed'`, sân khấu công khai chuyển sang history-only: chỉ hiển thị panel **LỊCH SỬ GHÉP ĐÔI**; ẩn header, bảng nam/nữ, sân khấu thẻ, CTA rút thẻ, mobile tabs và footer. Áp dụng chung cho Viewer/Host trên desktop và mobile.
+- Lịch sử confirmed được giữ nguyên. Không tự động reset người chơi, xóa lịch sử hoặc mở lại sự kiện. Reset vẫn là thao tác riêng trong Admin.
+
 ## 7. Không được làm
 
 - Không tạo một ảnh lớn chứa toàn UI hoặc cắt screenshot thành các panel tĩnh; không hardcode tên và kết quả vào ảnh.
@@ -206,6 +213,7 @@ Một lần bấm nút RÚT THẺ GHÉP ĐÔI, một kết quả từ `drawPair(
 - [ ] A5: Một lần click CTA nhận đúng một cặp; Riffle V4 xào hai bộ đồng thời, bay vào đúng slot, không lộ tên/đổi roster khi xào; hai thẻ úp xuất hiện đồng thời, không tự lật. Kiểm tra pool còn một người, motion off và gián đoạn khi resize/tab ẩn. Kiểm thử trên desktop và mobile: mở nam trước; mở nữ trước; click/tap vùng trống mở cả hai đồng thời; mở một thẻ rồi click/tap ngoài mở thẻ còn lại; click lại thẻ đã mở không tác động thẻ kia; click tab/control và vuốt cuộn không mở thẻ; thao tác nhanh không tạo trùng cặp hoặc finalize hai lần. Kết quả đúng dữ liệu đã nhận; chỉ sau khi cả hai thẻ mở xong mới cập nhật lịch sử, loại hai người khỏi bảng đang hiển thị, cập nhật số lượng còn lại và cho phép lượt mới. Thử tải lại trang để khởi tạo demo mới, pool lẻ và hết người.
 - [ ] A6: VGPU trên thiết bị hỗ trợ (nếu đã tích hợp); thử tắt WebGPU, mô phỏng lỗi renderer, reduced-motion; vẫn kết thúc lượt và hiện đúng kết quả. Báo rõ môi trường không kiểm thử được.
 - [ ] A7: `npm install` và `npm run build` thành công; kiểm tra preview `npm run preview` trên desktop/mobile; không có lỗi JS không xử lý hoặc asset 404. Build có thể đưa lên Vercel mà không cần Docker.
+- [ ] A8: Khi Host kết thúc thủ công hoặc xác nhận cặp cuối làm một pool cạn, event chuyển completed; Viewer/Host chỉ còn panel lịch sử trên desktop/mobile. Pool lớn hơn vẫn giữ người dư; reset chỉ hoạt động từ Admin.
 
 ## 9. Cách giao việc nhanh cho agent
 

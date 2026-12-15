@@ -37,7 +37,9 @@ export function createRehearsalConnection({onSnapshot,onConnection}){
    if(!GENDERS.every(g=>r[g].player&&now()>=millis(r[g].revealAt)+FLIP_MS))throw error('ROUND_NOT_READY');
    r.status='confirmed';r.confirmedAt=iso(now());s.history.push({id:r.id,number:r.number,male:r.male.player,female:r.female.player,confirmedAt:r.confirmedAt});
    for(const g of GENDERS)s.roster[g]=s.roster[g].filter(p=>p.id!==r[g].player.id);
-   held=null;return commit();
+   held=null;
+   if(!s.roster.male.length||!s.roster.female.length)s.eventStatus='completed';
+   return commit();
   }
   throw error('INVALID_INPUT');
  }

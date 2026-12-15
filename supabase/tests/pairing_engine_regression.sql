@@ -88,6 +88,41 @@ begin
     raise exception using errcode='ZX003',message='rollback pure random fixture';
   exception when sqlstate 'ZX003' then null;
   end;
+  -- Confirming the last possible pair automatically completes the event.
+  -- Unequal pools retain the unmatched participant from the larger pool.
+  begin
+    insert into auth.users(id) values(h);
+    insert into private.events(admin_user_id) values(h);
+    execute 'set local role service_role';
+    x:=public.pairing_import(h,jsonb_build_array(
+      jsonb_build_object('id',m1,'display_name','Demo final male','gender','male'),
+      jsonb_build_object('id',m2,'display_name','Demo unmatched male','gender','male'),
+      jsonb_build_object('id',f,'display_name','Demo final female','gender','female')));
+    x:=public.pairing_start(h,(x->>'version')::bigint);
+    x:=public.draw_pair(h,req,(x->>'version')::bigint);
+    select * into r from private.pairs where request_id=req;
+    perform pg_sleep(greatest(0,extract(epoch from r.face_down_at-clock_timestamp()))+0.05);
+    x:=public.reveal_pair(h,r.id,'both');
+    select * into r from private.pairs where request_id=req;
+    perform pg_sleep(greatest(0,extract(epoch from greatest(r.male_reveal_at,r.female_reveal_at)
+      +interval '1 second'-clock_timestamp()))+0.05);
+    x:=public.confirm_pair(h,r.id);
+    if x#>>'{snapshot,eventStatus}'<>'completed' then
+      raise exception 'Final confirmed pair did not complete event automatically';
+    end if;
+    if jsonb_array_length(x#>'{snapshot,history}')<>1
+      or jsonb_array_length(x#>'{snapshot,roster,male}')<>1
+      or jsonb_array_length(x#>'{snapshot,roster,female}')<>0 then
+      raise exception 'Auto-completion lost history or unmatched roster';
+    end if;
+    select count(*) into n from private.participants where event_id=1 and status='available';
+    if n<>1 then raise exception 'Unmatched participant was not retained: %',n; end if;
+    select count(*) into n from private.participants where event_id=1 and status='matched';
+    if n<>2 then raise exception 'Confirmed participants were not marked matched: %',n; end if;
+    execute 'reset role';
+    raise exception using errcode='ZX005',message='rollback auto-completion fixture';
+  exception when sqlstate 'ZX005' then null;
+  end;
   -- Host may complete at any time: cancel a partially revealed pending draw,
   -- release its reserved participants, and preserve unmatched people/history.
   begin
@@ -134,4 +169,4 @@ begin
   end if;
 end $test$;
 select 'PASS' as result,18 as denied_rpc_probes,
- 'reserved-only, projection rollback, male-first, pure random, minimum timing, Host anytime completion/cancel/release, cleanup' as checks;
+ 'reserved-only, projection rollback, male-first, pure random, minimum timing, automatic completion with unmatched roster, Host anytime completion/cancel/release, cleanup' as checks;

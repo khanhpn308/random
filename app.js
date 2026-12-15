@@ -74,6 +74,7 @@ async function startStage(){
   if(reduced.invalid){reportError({});return;}
   if(!reduced.accepted)return;
   const old=snapshot;snapshot=reduced.state;
+  document.body.classList.toggle('event-completed',snapshot.eventStatus==='completed');
   if(savedRequest&&Object.prototype.hasOwnProperty.call(savedRequest,'baseRoundId')&&snapshot.version>savedRequest.version&&snapshot.round?.id&&snapshot.round.id!==savedRequest.baseRoundId)remember(null);
   if(old?.round?.id!==snapshot.round?.id)clearRound(snapshot.round?.id||null);
   if(snapshot.round?.status==='pending')seenPending=true;

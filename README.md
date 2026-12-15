@@ -87,6 +87,8 @@ Trang chính mặc định là Viewer, không có quyền điều khiển, kể 
 
 Sân khấu subscribe duy nhất public.live_state, hydrate snapshot sau SUBSCRIBED và loại version cũ. Server clock lấy mẫu RTT từ /time; seed điều khiển riêng phần xào bài mô phỏng. Card Motion V3 giữ CSS cũ, renderer chỉ nhận tên thẻ đã được server cấp quyền reveal; roster/history theo confirmed snapshot. Late join bỏ qua phần shuffle đã trễ (không seek WAAPI); snapshot confirmed khi vào muộn hiển thị trạng thái cuối, còn client đã thấy round pending luôn phát đủ flip 1 s sau khi avatar decode xong. Host khóa command khi socket/hydration/clock/auth chưa sẵn sàng. Draw request ID giữ trong sessionStorage khi response chưa rõ; khi snapshot đã có round mới không tạo thêm draw. Host auto confirm sau khi cả hai thẻ đã nhận lệnh mở, đến đủ mốc flip và render hoàn tất; không auto reveal.
 
+Khi event chuyển sang `completed`, sân khấu public đổi sang history-only: chỉ giữ panel **LỊCH SỬ GHÉP ĐÔI**, ẩn header, roster nam/nữ, card stage, CTA, mobile tabs và footer. Backend tự hoàn tất trong transaction xác nhận cặp cuối cùng khi một trong hai pool `available` cạn; người dư ở pool lớn hơn vẫn được giữ lại. Host vẫn có thể kết thúc thủ công bất kỳ lúc nào; lịch sử confirmed không bị xóa. Reset người chơi là thao tác riêng trong Admin.
+
 Kiểm thử local:
 
 ```bash

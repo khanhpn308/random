@@ -451,3 +451,25 @@ footer:empty { display: none; }
   .history-record__pair { grid-template-columns: minmax(0, 1fr) 19px minmax(0, 1fr); gap: 3px; }
   .history-record__connector { width: 19px; height: 19px; }
 }
+
+
+/* Completed event — public stage becomes a history-only screen. */
+body.event-completed .header,
+body.event-completed .mobile-tabs,
+body.event-completed footer {
+  display: none !important;
+}
+body.event-completed .layout {
+  display: block !important;
+  width: 100%;
+  max-width: 1440px;
+  padding: 14px 14px 28px;
+}
+body.event-completed .layout > :not(.history) {
+  display: none !important;
+}
+body.event-completed .layout > .history {
+  display: block !important;
+  width: 100%;
+  margin: 0;
+}
