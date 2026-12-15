@@ -20,7 +20,14 @@
 <header class="header">
   <div class="brand">
     <img class="logo" src="./assets/logo.webp" alt="Logo Xóm Nghèo" width="160" height="160" onerror="this.hidden=true">
-    <h1 class="brand-title"><img class="brand-title-image" src="./assets/brand-title.webp" width="400" height="78" alt="GHÉP ĐÔI XÓM NGHÈO" onerror="this.replaceWith(document.createTextNode(this.alt))"></h1>
+    <h1 class="brand-title" aria-label="GHÉP ĐÔI XÓM NGHÈO">
+    <span class="brand-title-art" aria-hidden="true">
+      <img class="brand-title-layer brand-title-words" src="./assets/brand-title.webp" width="400" height="78" alt="" onerror="this.closest('.brand-title-art').classList.add('is-fallback')">
+      <img class="brand-title-layer brand-title-underline" src="./assets/brand-title.webp" width="400" height="78" alt="" onerror="this.closest('.brand-title-art').classList.add('is-fallback')">
+      <img class="brand-title-layer brand-title-flare" src="./assets/brand-title.webp" width="400" height="78" alt="" onerror="this.closest('.brand-title-art').classList.add('is-fallback')">
+    </span>
+    <span class="brand-title-fallback">GHÉP ĐÔI XÓM NGHÈO</span>
+  </h1>
   </div>
   <span class="demo">UI DEMO</span>
 </header>
