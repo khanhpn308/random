@@ -29,10 +29,11 @@
   letter-spacing:.5cqw;
   line-height:1;white-space:nowrap;
 }
+/* Scale corner marks without overriding their individual TL/TR/BL/BR anchors.
+   Setting all four offsets makes every absolute corner overlap at the top-left. */
 .shuffle-deck .shuffle-card .corner {
-  width:clamp(4px,8.3cqw,19px);height:clamp(4px,8.3cqw,19px);
-  top:clamp(3px,4.4cqw,10px);bottom:clamp(3px,4.4cqw,10px);
-  left:clamp(3px,4.4cqw,10px);right:clamp(3px,4.4cqw,10px);
+  width:clamp(4px,8.3cqw,19px);
+  height:clamp(4px,8.3cqw,19px);
 }
 .shuffle-mobile {position:absolute;inset:8px 0;z-index:12;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;pointer-events:none;}
@@ -43,5 +44,6 @@
 @media(max-width:520px){
   .shuffle-flight .face {gap:5px;}
   .shuffle-flight .kicker {font-size:7px;letter-spacing:.5px;top:12px;}
-  .shuffle-flight .corner {width:12px;height:12px;top:8px;bottom:8px;left:8px;right:8px;}
+  /* Keep each corner's own anchor; only scale its dimensions on mobile. */
+  .shuffle-flight .corner {width:12px;height:12px;}
 }
